@@ -1,8 +1,5 @@
 package com.jbl.t24.rest.api.controller;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Objects;
 
 import javax.servlet.http.HttpServletRequest;
@@ -27,14 +24,12 @@ import com.jbl.t24.rest.api.common.model.ApiToken;
 import com.jbl.t24.rest.api.common.model.JwtErrorResponse;
 import com.jbl.t24.rest.api.common.model.JwtResponse;
 import com.jbl.t24.rest.api.config.JwtTokenUtil;
+import com.jbl.t24.rest.api.custom.helper.CustomHelper;
 import com.jbl.t24.rest.api.enums.ResponseStatus;
 import com.jbl.t24.rest.api.model.ApiLog;
 import com.jbl.t24.rest.api.model.JwtUser;
 import com.jbl.t24.rest.api.service.ApiLogService;
-import com.jbl.t24.rest.api.service.CustomUserDetailsService;
 import com.jbl.t24.rest.api.service.JwtUserService;
-
-import io.jsonwebtoken.impl.DefaultClaims;
 
 @RestController
 @CrossOrigin
@@ -44,16 +39,13 @@ public class JwtAuthenticationController {
 	private AuthenticationManager authenticationManager;
 
 	@Autowired
-	private CustomUserDetailsService customUserDetailsService;
-
-	@Autowired
 	private UserDetailsService jwtInMemoryUserDetailsService;
 
 	@Autowired
-	private JwtUserService jwtUserService;
+	private JwtTokenUtil jwtTokenUtil;
 
 	@Autowired
-	private JwtTokenUtil jwtTokenUtil;
+	private JwtUserService jwtUserService;
 
 	@Autowired
 	private ApiLogService apiLogService;
@@ -96,8 +88,8 @@ public class JwtAuthenticationController {
 		Objects.requireNonNull(password);
 
 		// check request IP address is authorize or not
-		
-		boolean status = this.checkRequestIP(userName, remoteAddr);
+		CustomHelper customHelper = new CustomHelper();
+		boolean status = customHelper.checkRequestIP(userName, remoteAddr);
 		if (!status) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ17.getText(), ResponseStatus.FOURZ17.getValue());
@@ -136,59 +128,10 @@ public class JwtAuthenticationController {
 
 		final String token = jwtTokenUtil.generateToken(userDetails);
 
-		JwtResponse jwtResponse = new JwtResponse(token, JwtTokenUtil.JWT_TOKEN_VALIDITY, token, userName, userName,
+		JwtResponse jwtResponse = new JwtResponse(token, JwtTokenUtil.JWT_TOKEN_VALIDITY, "n/a", userName, userName,
 				jwtTokenUtil.getIssuedAtDateFromToken(token), jwtTokenUtil.getExpirationDateFromToken(token));
 
 		return ResponseEntity.status(HttpStatus.OK).body(jwtResponse);
-	}
-
-	@RequestMapping(value = "/refreshtoken", method = RequestMethod.GET)
-	public ResponseEntity<?> refreshtoken(HttpServletRequest request) throws Exception {
-		// From the HttpRequest get the claims
-		DefaultClaims claims = (io.jsonwebtoken.impl.DefaultClaims) request.getAttribute("claims");
-
-		Map<String, Object> expectedMap = getMapFromIoJsonwebtokenClaims(claims);
-		String token = jwtTokenUtil.doGenerateRefreshToken(expectedMap, expectedMap.get("sub").toString());
-
-		String userName = jwtTokenUtil.getUsernameFromToken(token);
-
-		JwtResponse jwtResponse = new JwtResponse(token, JwtTokenUtil.JWT_TOKEN_VALIDITY, token, userName, userName,
-				jwtTokenUtil.getIssuedAtDateFromToken(token), jwtTokenUtil.getExpirationDateFromToken(token));
-
-		return ResponseEntity.ok(jwtResponse);
-	}
-
-	public Map<String, Object> getMapFromIoJsonwebtokenClaims(DefaultClaims claims) {
-		Map<String, Object> expectedMap = new HashMap<String, Object>();
-		for (Entry<String, Object> entry : claims.entrySet()) {
-			// System.out.println(entry.getKey() + " " + entry.getValue());
-			expectedMap.put(entry.getKey(), entry.getValue());
-		}
-		return expectedMap;
-	}
-
-	private boolean checkRequestIP(String username, String remoteAddr) {
-		try {
-			JwtUser jwtUser = jwtUserService.findByUserName(username);
-			String allowIP = jwtUser.getWhitelistIp().trim();
-			String[] spiltData = allowIP.split(",");
-
-			String[] splitRemoteAddrs = remoteAddr.split(",");
-
-			for (String remoteIpValue : splitRemoteAddrs) {
-				for (String ipValue : spiltData) {
-					remoteIpValue = remoteIpValue.trim();
-					if (remoteIpValue.equals(ipValue)) {
-						return true;
-					}
-				}
-			}
-
-			return false;
-		} catch (Exception e) {
-
-		}
-		return false;
 	}
 
 }

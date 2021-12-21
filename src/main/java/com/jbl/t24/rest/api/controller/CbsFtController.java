@@ -42,7 +42,7 @@ import com.jbl.t24.rest.api.tccUtility.TccUtility;
 @RestController
 @CrossOrigin
 @RequestMapping("/cbs")
-public class CbsController {
+public class CbsFtController {
 
 	@Autowired
 	private RemitterInfoService remitterInfoService;

@@ -9,12 +9,12 @@
 		<version>2.4.5</version>
 		<relativePath /> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.jbl.t24</groupId>
-	<artifactId>rest.api</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<groupId>com.jbl.rest.mobile</groupId>
+	<artifactId>rest.mobile</artifactId>
+	<version>0.0.1-RESTAPIMOBILE</version>
 	<packaging>war</packaging>
 	<name>t24-rest-api</name>
-	<description>T24 Rest API Spring Boot Project</description>
+	<description>Rest API Spring Boot Project for Mobile Apps</description>
 	<properties>
 		<java.version>1.8</java.version>
 	</properties>

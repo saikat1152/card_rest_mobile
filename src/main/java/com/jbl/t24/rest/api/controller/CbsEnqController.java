@@ -34,7 +34,7 @@ import com.jbl.t24.rest.api.tccUtility.TccUtility;
 @RestController
 @CrossOrigin
 @RequestMapping("/cbs/app")
-public class CbsAppController {
+public class CbsEnqController {
 
 	@Autowired
 	private AccountInfoRequestService accountInfoRequestService;
