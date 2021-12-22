@@ -1,5 +1,6 @@
 package com.jbl.t24.rest.api.controller;
 
+import java.sql.Timestamp;
 import java.util.Objects;
 
 import javax.servlet.http.HttpServletRequest;
@@ -20,11 +21,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.jbl.t24.rest.api.common.model.ApiToken;
 import com.jbl.t24.rest.api.common.model.JwtErrorResponse;
 import com.jbl.t24.rest.api.common.model.JwtResponse;
 import com.jbl.t24.rest.api.config.JwtTokenUtil;
-import com.jbl.t24.rest.api.custom.helper.CustomHelper;
 import com.jbl.t24.rest.api.enums.ResponseStatus;
 import com.jbl.t24.rest.api.model.ApiLog;
 import com.jbl.t24.rest.api.model.JwtUser;
@@ -50,7 +52,7 @@ public class JwtAuthenticationController {
 	@Autowired
 	private ApiLogService apiLogService;
 
-	@RequestMapping(value = "/api/token", method = RequestMethod.POST)
+	@RequestMapping(value = "/mobile/token", method = RequestMethod.POST)
 	public ResponseEntity<?> createAuthenticationToken(@RequestBody ApiToken apiToken,
 			HttpServletRequest httpServletRequest) throws Exception {
 
@@ -78,8 +80,13 @@ public class JwtAuthenticationController {
 				.toUriString();
 		String host = httpServletRequest.getRemoteHost();
 
-		ApiLog apiLog = new ApiLog(protocol, remoteAddr, uri, host, jsonObject.toString());
-		apiLogService.save(apiLog);
+		ApiLog apiLog = new ApiLog();
+		apiLog.setProtocol(protocol);
+		apiLog.setIp(remoteAddr);
+		apiLog.setUri(uri);
+		apiLog.setHostName(host);
+		apiLog.setHttpRequest(jsonObject.toString());
+		apiLog.setRequestAt(new Timestamp(System.currentTimeMillis()));
 
 		// check required value
 
@@ -87,12 +94,15 @@ public class JwtAuthenticationController {
 		Objects.requireNonNull(userName);
 		Objects.requireNonNull(password);
 
+		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+
 		// check request IP address is authorize or not
-		CustomHelper customHelper = new CustomHelper();
-		boolean status = customHelper.checkRequestIP(userName, remoteAddr);
+
+		boolean status = this.checkRequestIP(userName, remoteAddr);
 		if (!status) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ17.getText(), ResponseStatus.FOURZ17.getValue());
+			this.updateInfo(apiLog, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
@@ -106,18 +116,21 @@ public class JwtAuthenticationController {
 			if (jwtUser != null && !basicToken.equals(jwtUser.getBasic_token())) {
 				JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 						ResponseStatus.FOURZ6.getText(), ResponseStatus.FOURZ6.getValue());
+				this.updateInfo(apiLog, ow.writeValueAsString(jwtErrorResponse));
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 			}
 		} else {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ0.getText(), ResponseStatus.FOURZ0.getValue());
+			this.updateInfo(apiLog, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
 		// validate grant_type
-		if (!grant_type.equals("password")) {
+		if (!grant_type.equals("authorizeme")) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ0.getText(), ResponseStatus.FOURZ0.getValue());
+			this.updateInfo(apiLog, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
@@ -131,7 +144,37 @@ public class JwtAuthenticationController {
 		JwtResponse jwtResponse = new JwtResponse(token, JwtTokenUtil.JWT_TOKEN_VALIDITY, "n/a", userName, userName,
 				jwtTokenUtil.getIssuedAtDateFromToken(token), jwtTokenUtil.getExpirationDateFromToken(token));
 
+		this.updateInfo(apiLog, ow.writeValueAsString(jwtResponse));
 		return ResponseEntity.status(HttpStatus.OK).body(jwtResponse);
+	}
+
+	public boolean checkRequestIP(String username, String remoteAddr) {
+		try {
+			JwtUser jwtUser = jwtUserService.findByUserName(username);
+			String allowIP = jwtUser.getWhitelistIp().trim();
+			String[] spiltData = allowIP.split(",");
+
+			String[] splitRemoteAddrs = remoteAddr.split(",");
+
+			for (String remoteIpValue : splitRemoteAddrs) {
+				for (String ipValue : spiltData) {
+					remoteIpValue = remoteIpValue.trim();
+					if (remoteIpValue.equals(ipValue)) {
+						return true;
+					}
+				}
+			}
+			return false;
+		} catch (Exception e) {
+			System.out.println(e);
+		}
+		return false;
+	}
+
+	public void updateInfo(ApiLog apiLog, String responseStr) {
+		apiLog.setResponseAt(new Timestamp(System.currentTimeMillis()));
+		apiLog.setHttpResponse(responseStr);
+		apiLogService.save(apiLog);
 	}
 
 }

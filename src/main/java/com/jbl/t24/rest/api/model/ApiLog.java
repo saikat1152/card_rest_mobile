@@ -1,8 +1,6 @@
 package com.jbl.t24.rest.api.model;
 
 import java.sql.Timestamp;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -15,18 +13,14 @@ import javax.persistence.Table;
 @Table(name = "apilogs")
 public class ApiLog {
 
-	public ApiLog() {
-		
-	}
-	
-	public ApiLog(String protocol, String ip, String uri, String hostName, String httpRequest) {
-		this.protocol = protocol;
-		this.ip = ip;
-		this.uri = uri;
-		this.hostName = hostName;
-		this.httpRequest = httpRequest;
-		this.requestAt = new Timestamp(System.currentTimeMillis());
-	}
+	/*
+	 * public ApiLog(String protocol, String ip, String uri, String hostName, String
+	 * httpRequest) { this.protocol = protocol; this.ip = ip; this.uri = uri;
+	 * this.hostName = hostName; this.httpRequest = httpRequest; this.requestAt =
+	 * new Timestamp(System.currentTimeMillis()); }
+	 */
+
+	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
