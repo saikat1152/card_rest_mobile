@@ -27,17 +27,17 @@ import com.jbl.t24.rest.api.common.model.AccountInfoNotFound;
 import com.jbl.t24.rest.api.common.model.JwtErrorResponse;
 import com.jbl.t24.rest.api.custom.validation.CustomValidation;
 import com.jbl.t24.rest.api.enums.ResponseStatus;
-import com.jbl.t24.rest.api.model.AccountInfoRequest;
-import com.jbl.t24.rest.api.service.AccountInfoRequestService;
+import com.jbl.t24.rest.api.model.AccountInfoRequestMobile;
+import com.jbl.t24.rest.api.service.AccountInfoRequestMobileService;
 import com.jbl.t24.rest.api.tccUtility.TccUtility;
 
 @RestController
 @CrossOrigin
-@RequestMapping("/cbs/app")
+@RequestMapping("/mobile/")
 public class CbsEnqController {
 
 	@Autowired
-	private AccountInfoRequestService accountInfoRequestService;
+	private AccountInfoRequestMobileService accountInfoRequestMobileService;
 
 	@RequestMapping(value = "/account", method = RequestMethod.GET)
 	public ResponseEntity<?> accountInfo(@Valid @NotBlank @RequestParam Map<String, String> requestParams,
@@ -78,33 +78,34 @@ public class CbsEnqController {
 
 		// save log and request data into account info request table
 
-		AccountInfoRequest accountInfoRequest = new AccountInfoRequest();
+		AccountInfoRequestMobile accountInfoRequestMobile = new AccountInfoRequestMobile();
 		String remoteAddr = httpServletRequest.getHeader("X-FORWARDED-FOR");
 		if (remoteAddr == null) {
 			remoteAddr = httpServletRequest.getRemoteAddr();
 		}
 		String host = httpServletRequest.getRemoteHost();
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		accountInfoRequest.setJwtUserName(authentication.getName());
-		accountInfoRequest.setIp(remoteAddr);
-		accountInfoRequest.setHostName(host);
-		accountInfoRequest.setOfsRequest(requestOFS);
-		accountInfoRequest.setAccountNo(accountNo);
+		accountInfoRequestMobile.setJwtUserName(authentication.getName());
+		accountInfoRequestMobile.setIp(remoteAddr);
+		accountInfoRequestMobile.setHostName(host);
+		accountInfoRequestMobile.setOfsRequest(requestOFS);
+		accountInfoRequestMobile.setAccountNo(accountNo);
 
 		JSONObject jsonObject = new JSONObject();
 		jsonObject.put("mobile", mobile);
 		jsonObject.put("nid", nid);
-		accountInfoRequest.setHttpRequest(jsonObject.toString());
+		accountInfoRequestMobile.setHttpRequest(jsonObject.toString());
 
-		accountInfoRequest.setRequestAt(new Timestamp(System.currentTimeMillis()));
-		AccountInfoRequest accountInfoRequestSave = accountInfoRequestService.save(accountInfoRequest);
+		accountInfoRequestMobile.setRequestAt(new Timestamp(System.currentTimeMillis()));
+		AccountInfoRequestMobile accountInfoRequestMobileSave = accountInfoRequestMobileService
+				.save(accountInfoRequestMobile);
 
 		System.out.println("requestOFS " + requestOFS);
 		String responseData = tccUtility.sendRequest(requestOFS);
 		System.out.println("responseData " + responseData);
 
-		accountInfoRequestSave.setOfsResponse(responseData);
-		accountInfoRequestSave.setResponseAt(new Timestamp(System.currentTimeMillis()));
+		accountInfoRequestMobileSave.setOfsResponse(responseData);
+		accountInfoRequestMobileSave.setResponseAt(new Timestamp(System.currentTimeMillis()));
 
 		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
@@ -112,7 +113,7 @@ public class CbsEnqController {
 				|| responseData.equals("403")) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getText(),
 					ResponseStatus.FIVEZ3.getValue());
-			this.updateAccountInfo(accountInfoRequestSave, ow.writeValueAsString(jwtErrorResponse));
+			this.updateAccountInfo(accountInfoRequestMobileSave, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
 		} else {
 			try {
@@ -157,42 +158,43 @@ public class CbsEnqController {
 							accountInfo.setValid(true);
 							accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
 							accountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());
-							this.updateAccountInfo(accountInfoRequestSave, ow.writeValueAsString(accountInfo));
+							this.updateAccountInfo(accountInfoRequestMobileSave, ow.writeValueAsString(accountInfo));
 							return ResponseEntity.status(HttpStatus.OK).body(accountInfo);
 						} else {
 							AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(
 									ResponseStatus.FOURZ21.getText(), ResponseStatus.FOURZ21.getValue(), false);
-							this.updateAccountInfo(accountInfoRequestSave, ow.writeValueAsString(accountInfoNotFound));
+							this.updateAccountInfo(accountInfoRequestMobileSave,
+									ow.writeValueAsString(accountInfoNotFound));
 							return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
 						}
 
 					} else {
 						AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(
 								ResponseStatus.FOURZ13.getText(), ResponseStatus.FOURZ13.getValue(), false);
-						this.updateAccountInfo(accountInfoRequestSave, ow.writeValueAsString(accountInfoNotFound));
+						this.updateAccountInfo(accountInfoRequestMobileSave,
+								ow.writeValueAsString(accountInfoNotFound));
 						return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
 					}
 				} else {
 					AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(ResponseStatus.FOURZ7.getText(),
 							ResponseStatus.FOURZ7.getValue(), false);
-					this.updateAccountInfo(accountInfoRequestSave, ow.writeValueAsString(accountInfoNotFound));
+					this.updateAccountInfo(accountInfoRequestMobileSave, ow.writeValueAsString(accountInfoNotFound));
 					return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
 				}
 
 			} catch (Exception e) {
 				AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(ResponseStatus.FIVEZ0.getText(),
 						ResponseStatus.FIVEZ0.getValue(), false);
-				this.updateAccountInfo(accountInfoRequestSave, ow.writeValueAsString(accountInfoNotFound));
+				this.updateAccountInfo(accountInfoRequestMobileSave, ow.writeValueAsString(accountInfoNotFound));
 				return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
 			}
 		}
-
 	}
 
-	public void updateAccountInfo(AccountInfoRequest accountInfoRequestSave, String responseStr) {
-		accountInfoRequestSave.setResponseAt(new Timestamp(System.currentTimeMillis()));
-		accountInfoRequestSave.setHttpResponse(responseStr);
-		accountInfoRequestService.save(accountInfoRequestSave);
+	public void updateAccountInfo(AccountInfoRequestMobile accountInfoRequestMobileSave, String responseStr) {
+		accountInfoRequestMobileSave.setResponseAt(new Timestamp(System.currentTimeMillis()));
+		accountInfoRequestMobileSave.setHttpResponse(responseStr);
+		accountInfoRequestMobileService.save(accountInfoRequestMobileSave);
 	}
 
 }
