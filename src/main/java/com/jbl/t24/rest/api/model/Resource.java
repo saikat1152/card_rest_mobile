@@ -14,8 +14,13 @@ import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.Table;
 
+import lombok.Getter;
+import lombok.Setter;
+
 @Entity
 @Table(name = "resources")
+@Setter
+@Getter
 public class Resource {
 	private static final long serialVersionUID = 1L;
 
@@ -34,37 +39,4 @@ public class Resource {
 			@JoinColumn(name = "resource_id", nullable = false) }, inverseJoinColumns = {
 					@JoinColumn(name = "jwt_user_id", nullable = false) })
 	private List<JwtUser> jwtUsers;
-
-	public int getResourceId() {
-		return resourceId;
-	}
-
-	public void setResourceId(int resourceId) {
-		this.resourceId = resourceId;
-	}
-
-	public String getResourceName() {
-		return resourceName;
-	}
-
-	public void setResourceName(String resourceName) {
-		this.resourceName = resourceName;
-	}
-
-	public String getSubLink() {
-		return subLink;
-	}
-
-	public void setSubLink(String subLink) {
-		this.subLink = subLink;
-	}
-
-	public List<JwtUser> getJwtUsers() {
-		return jwtUsers;
-	}
-
-	public void setJwtUsers(List<JwtUser> jwtUsers) {
-		this.jwtUsers = jwtUsers;
-	}
-
 }

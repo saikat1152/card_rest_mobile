@@ -14,9 +14,13 @@ import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.Table;
 
+import lombok.Getter;
+import lombok.Setter;
+
 @Entity
 @Table(name = "jwt_user")
-
+@Setter
+@Getter
 public class JwtUser {
 
 	private static final long serialVersionUID = 5926468583005150707L;
@@ -43,71 +47,5 @@ public class JwtUser {
 			@JoinColumn(name = "jwt_user_id", nullable = false) }, inverseJoinColumns = {
 					@JoinColumn(name = "resource_id", nullable = false) })
 	private List<Resource> resources;
-
-	public long getJwtUserId() {
-		return jwtUserId;
-	}
-
-	public void setJwtUserId(long jwtUserId) {
-		this.jwtUserId = jwtUserId;
-	}
-
-	public Boolean getStatus() {
-		return status;
-	}
-
-	public void setStatus(Boolean status) {
-		this.status = status;
-	}
-
-	// need default constructor for JSON Parsing
-	public JwtUser() {
-
-	}
-
-	public JwtUser(String username, String password) {
-		this.setUsername(username);
-		this.setPassword(password);
-	}
-
-	public String getUsername() {
-		return this.username;
-	}
-
-	public void setUsername(String username) {
-		this.username = username;
-	}
-
-	public String getPassword() {
-		return this.password;
-	}
-
-	public void setPassword(String password) {
-		this.password = password;
-	}
-
-	public String getBasic_token() {
-		return basic_token;
-	}
-
-	public void setBasic_token(String basic_token) {
-		this.basic_token = basic_token;
-	}
-
-	public String getWhitelistIp() {
-		return whitelistIp;
-	}
-
-	public void setWhitelistIp(String whitelistIp) {
-		this.whitelistIp = whitelistIp;
-	}
-
-	public List<Resource> getResources() {
-		return resources;
-	}
-
-	public void setResources(List<Resource> resources) {
-		this.resources = resources;
-	}
 
 }

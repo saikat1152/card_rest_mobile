@@ -2,29 +2,20 @@ package com.jbl.t24.rest.api.controller;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
-import java.util.Map;
 import java.util.Objects;
 
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.jbl.t24.rest.api.common.model.AccountInfo;
-import com.jbl.t24.rest.api.common.model.AccountInfoNotFound;
-import com.jbl.t24.rest.api.common.model.CoveredAccountInfo;
 import com.jbl.t24.rest.api.common.model.FtResponse;
 import com.jbl.t24.rest.api.common.model.JwtErrorResponse;
 import com.jbl.t24.rest.api.custom.helper.CustomHelper;
@@ -33,9 +24,7 @@ import com.jbl.t24.rest.api.enums.AccountNature;
 import com.jbl.t24.rest.api.enums.CBSResponseStr;
 import com.jbl.t24.rest.api.enums.RemitterStatus;
 import com.jbl.t24.rest.api.enums.ResponseStatus;
-import com.jbl.t24.rest.api.model.AccountInfoRequest;
 import com.jbl.t24.rest.api.model.RemitterInfo;
-import com.jbl.t24.rest.api.service.AccountInfoRequestService;
 import com.jbl.t24.rest.api.service.RemitterInfoService;
 import com.jbl.t24.rest.api.tccUtility.TccUtility;
 
@@ -47,195 +36,6 @@ public class CbsFtController {
 	@Autowired
 	private RemitterInfoService remitterInfoService;
 
-	@Autowired
-	private AccountInfoRequestService accountInfoRequestService;
-
-	@RequestMapping(value = "/account", method = RequestMethod.GET)
-	public ResponseEntity<?> accountInfo(@Valid @NotBlank @RequestParam Map<String, String> requestParams,
-			HttpServletRequest httpServletRequest) throws Exception {
-
-		String accountNo = requestParams.get("accountNo");
-		Objects.requireNonNull(accountNo);
-
-		CustomValidation customValidation = new CustomValidation();
-
-		if (customValidation.isBlankString(accountNo)) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ8.getText(), ResponseStatus.FOURZ8.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
-		}
-
-		if (!customValidation.isAccountLengthValid(accountNo)) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ12.getText(), ResponseStatus.FOURZ12.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
-		}
-
-		TccUtility tccUtility = new TccUtility();
-
-		String requestOFS = "ENQUIRY.SELECT,,,E.JBL.API,ACCOUNT.NUMBER:EQ=" + accountNo;
-		// String requestOFS = "ENQUIRY.SELECT,,,E.JBL.API,ACCOUNT.NUMBER:EQ=" +
-		// accountNo;
-		// requestOFS = "ENQUIRY.SELECT,,MONWAR1/Ss1234567*,CURRENCY.LIST";
-		// ENQUIRY.SELECT,,MONWAR1/FFSEFDEEE,E.JBL.API,ACCOUNT.NUMBER = 0100001425310
-
-		// save log and request data into account info request table
-
-		AccountInfoRequest accountInfoRequest = new AccountInfoRequest();
-		String remoteAddr = httpServletRequest.getHeader("X-FORWARDED-FOR");
-		if (remoteAddr == null) {
-			remoteAddr = httpServletRequest.getRemoteAddr();
-		}
-		String host = httpServletRequest.getRemoteHost();
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		accountInfoRequest.setJwtUserName(authentication.getName());
-		accountInfoRequest.setIp(remoteAddr);
-		accountInfoRequest.setHostName(host);
-		accountInfoRequest.setOfsRequest(requestOFS);
-		accountInfoRequest.setAccountNo(accountNo);
-		accountInfoRequest.setRequestAt(new Timestamp(System.currentTimeMillis()));
-		AccountInfoRequest accountInfoRequestSave = accountInfoRequestService.save(accountInfoRequest);
-
-		// System.out.println("requestOFS " + requestOFS);
-		String responseData = tccUtility.sendRequest(requestOFS);
-		// System.out.println("responseData " + responseData);
-
-		accountInfoRequestSave.setOfsResponse(responseData);
-		accountInfoRequestSave.setResponseAt(new Timestamp(System.currentTimeMillis()));
-		accountInfoRequestService.save(accountInfoRequestSave);
-
-		if (responseData.equals("400") || responseData.equals("401") || responseData.equals("402")
-				|| responseData.equals("403")) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getText(),
-					ResponseStatus.FIVEZ3.getValue());
-
-			return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
-		} else {
-			try {
-				String spiltData = responseData.replace(",ALL.DATA::ALL.DATA,", "");
-				String[] secondPart = spiltData.split("\\*");
-				String message = secondPart[0];
-				String statusCode = secondPart[1];
-				if (statusCode.equals("200")) {
-					String flagValue = secondPart[2];
-					if (flagValue.equals("1")) {
-						AccountInfo accountInfo = new AccountInfo();
-						accountInfo.setAccountNo(secondPart[3]);
-						accountInfo.setLeagcyAccountNo(secondPart[4]);
-						accountInfo.setAccountTitle(secondPart[5]);
-						// accountInfo.setMobile(secondPart[6]);
-						// accountInfo.setNid(secondPart[7]);
-						accountInfo.setCoCode(secondPart[8].replace("BD001", ""));
-						accountInfo.setCoName(secondPart[9].replace("\"", ""));
-						accountInfo.setValid(true);
-						accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
-						accountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());
-						return ResponseEntity.status(HttpStatus.OK).body(accountInfo);
-					} else {
-						AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(
-								ResponseStatus.FOURZ13.getText(), ResponseStatus.FOURZ13.getValue(), false);
-						return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
-					}
-				} else {
-					AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(ResponseStatus.FOURZ7.getText(),
-							ResponseStatus.FOURZ7.getValue(), false);
-					return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
-				}
-
-			} catch (Exception e) {
-				AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(ResponseStatus.FIVEZ0.getText(),
-						ResponseStatus.FIVEZ0.getValue(), false);
-				return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
-			}
-		}
-
-	}
-
-	@RequestMapping(value = "/covered/account", method = RequestMethod.GET)
-	public ResponseEntity<?> coveredAccountInfo(@Valid @NotBlank @RequestParam Map<String, String> requestParams,
-			HttpServletRequest httpServletRequest) throws Exception {
-
-		String accountNo = requestParams.get("accountNo");
-		Objects.requireNonNull(accountNo);
-
-		CustomValidation customValidation = new CustomValidation();
-
-		if (customValidation.isBlankString(accountNo)) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ8.getText(), ResponseStatus.FOURZ8.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
-		}
-
-		if (!customValidation.isRequiredLength(accountNo, 16)) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ12.getText(), ResponseStatus.FOURZ12.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
-		}
-
-		TccUtility tccUtility = new TccUtility();
-
-		String requestOFS = "ENQUIRY.SELECT,,,E.JBL.API.BAL.CHECK,ACCOUNT.NUMBER:EQ=" + accountNo;
-
-		// save log and request data into account info request table
-
-		AccountInfoRequest accountInfoRequest = new AccountInfoRequest();
-		String remoteAddr = httpServletRequest.getHeader("X-FORWARDED-FOR");
-		if (remoteAddr == null) {
-			remoteAddr = httpServletRequest.getRemoteAddr();
-		}
-		String host = httpServletRequest.getRemoteHost();
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		accountInfoRequest.setJwtUserName(authentication.getName());
-		accountInfoRequest.setIp(remoteAddr);
-		accountInfoRequest.setHostName(host);
-		accountInfoRequest.setOfsRequest(requestOFS);
-		accountInfoRequest.setAccountNo(accountNo);
-		accountInfoRequest.setRequestAt(new Timestamp(System.currentTimeMillis()));
-		AccountInfoRequest accountInfoRequestSave = accountInfoRequestService.save(accountInfoRequest);
-
-		String responseData = tccUtility.sendRequest(requestOFS);
-		// System.out.println("responseData " + responseData);
-
-		accountInfoRequestSave.setOfsResponse(responseData);
-		accountInfoRequestSave.setResponseAt(new Timestamp(System.currentTimeMillis()));
-		accountInfoRequestService.save(accountInfoRequestSave);
-
-		if (responseData.equals("400") || responseData.equals("401") || responseData.equals("402")
-				|| responseData.equals("403")) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getText(),
-					ResponseStatus.FIVEZ3.getValue());
-			return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
-		} else {
-			try {
-				String spiltData = responseData.replace(",ALL.DATA::ALL.DATA,", "");
-				String[] secondPart = spiltData.split("\\*");
-				String message = secondPart[0];
-				String statusCode = secondPart[1];
-				if (statusCode.equals("200")) {
-					CoveredAccountInfo coveredAccountInfo = new CoveredAccountInfo();
-					coveredAccountInfo.setAccountNo(accountNo);
-					coveredAccountInfo.setAccountTitle(secondPart[2]);
-					coveredAccountInfo.setAccountBalance(secondPart[3]);
-					coveredAccountInfo.setBranchCode(secondPart[4].replace("BD001", ""));
-					coveredAccountInfo.setBranchName(secondPart[5].replace("\"", ""));
-					coveredAccountInfo.setValid(true);
-					coveredAccountInfo.setMessage(ResponseStatus.TWOZ0.getText());
-					coveredAccountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());
-					return ResponseEntity.status(HttpStatus.OK).body(coveredAccountInfo);
-				} else {
-					AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(ResponseStatus.FOURZ10.getText(),
-							ResponseStatus.FOURZ10.getValue(), false);
-					return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
-				}
-
-			} catch (Exception e) {
-				AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(ResponseStatus.FIVEZ0.getText(),
-						ResponseStatus.FIVEZ0.getValue(), false);
-				return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
-			}
-		}
-
-	}
 
 	@RequestMapping(value = "/ft/frd", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<?> FundTrasferFRD(@RequestBody RemitterInfo remitterInfo,

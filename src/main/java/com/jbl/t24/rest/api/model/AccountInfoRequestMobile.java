@@ -11,8 +11,13 @@ import javax.persistence.Table;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import lombok.Getter;
+import lombok.Setter;
+
 @Entity
 @Table(name = "account_info_request_mobile")
+@Setter
+@Getter
 public class AccountInfoRequestMobile {
 
 	@Id
@@ -59,117 +64,4 @@ public class AccountInfoRequestMobile {
 
 	@Column(name = "http_response", columnDefinition = "clob check (http_response IS JSON)")
 	private String httpResponse;
-
-	public int getRequestId() {
-		return requestId;
-	}
-
-	public void setRequestId(int requestId) {
-		this.requestId = requestId;
-	}
-
-	public String getJwtUserName() {
-		return jwtUserName;
-	}
-
-	public void setJwtUserName(String jwtUserName) {
-		this.jwtUserName = jwtUserName;
-	}
-
-	public String getAccountNo() {
-		return accountNo;
-	}
-
-	public void setAccountNo(String accountNo) {
-		this.accountNo = accountNo;
-	}
-
-	public String getMobile() {
-		return mobile;
-	}
-
-	public void setMobile(String mobile) {
-		this.mobile = mobile;
-	}
-
-	public String getNid() {
-		return nid;
-	}
-
-	public void setNid(String nid) {
-		this.nid = nid;
-	}
-
-	public boolean isStatus() {
-		return status;
-	}
-
-	public void setStatus(boolean status) {
-		this.status = status;
-	}
-
-	public String getOfsRequest() {
-		return ofsRequest;
-	}
-
-	public void setOfsRequest(String ofsRequest) {
-		this.ofsRequest = ofsRequest;
-	}
-
-	public String getOfsResponse() {
-		return ofsResponse;
-	}
-
-	public void setOfsResponse(String ofsResponse) {
-		this.ofsResponse = ofsResponse;
-	}
-
-	public String getIp() {
-		return ip;
-	}
-
-	public void setIp(String ip) {
-		this.ip = ip;
-	}
-
-	public String getHostName() {
-		return hostName;
-	}
-
-	public void setHostName(String hostName) {
-		this.hostName = hostName;
-	}
-
-	public Timestamp getRequestAt() {
-		return requestAt;
-	}
-
-	public void setRequestAt(Timestamp requestAt) {
-		this.requestAt = requestAt;
-	}
-
-	public Timestamp getResponseAt() {
-		return responseAt;
-	}
-
-	public void setResponseAt(Timestamp responseAt) {
-		this.responseAt = responseAt;
-	}
-
-	public String getHttpRequest() {
-		return httpRequest;
-	}
-
-	public void setHttpRequest(String httpRequest) {
-		this.httpRequest = httpRequest;
-	}
-
-	public String getHttpResponse() {
-		return httpResponse;
-	}
-
-	public void setHttpResponse(String httpResponse) {
-		this.httpResponse = httpResponse;
-	}
-
 }
