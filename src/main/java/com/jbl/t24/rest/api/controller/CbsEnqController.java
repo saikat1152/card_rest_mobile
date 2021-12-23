@@ -8,7 +8,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -90,19 +89,16 @@ public class CbsEnqController {
 		accountInfoRequestMobile.setHostName(host);
 		accountInfoRequestMobile.setOfsRequest(requestOFS);
 		accountInfoRequestMobile.setAccountNo(accountNo);
-
-		JSONObject jsonObject = new JSONObject();
-		jsonObject.put("mobile", mobile);
-		jsonObject.put("nid", nid);
-		accountInfoRequestMobile.setHttpRequest(jsonObject.toString());
+		accountInfoRequestMobile.setNid(nid);
+		accountInfoRequestMobile.setMobile(mobile);
+		accountInfoRequestMobile.setStatus(false);
+		accountInfoRequestMobile.setHttpRequest(requestParams.toString());
 
 		accountInfoRequestMobile.setRequestAt(new Timestamp(System.currentTimeMillis()));
 		AccountInfoRequestMobile accountInfoRequestMobileSave = accountInfoRequestMobileService
 				.save(accountInfoRequestMobile);
 
-		System.out.println("requestOFS " + requestOFS);
 		String responseData = tccUtility.sendRequest(requestOFS);
-		System.out.println("responseData " + responseData);
 
 		accountInfoRequestMobileSave.setOfsResponse(responseData);
 		accountInfoRequestMobileSave.setResponseAt(new Timestamp(System.currentTimeMillis()));
@@ -158,6 +154,7 @@ public class CbsEnqController {
 							accountInfo.setValid(true);
 							accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
 							accountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());
+							accountInfoRequestMobileSave.setStatus(true);
 							this.updateAccountInfo(accountInfoRequestMobileSave, ow.writeValueAsString(accountInfo));
 							return ResponseEntity.status(HttpStatus.OK).body(accountInfo);
 						} else {

@@ -26,7 +26,14 @@ public class MyUserAccountDetails implements UserDetails {
 
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
+
+		List<Resource> resources = user.getResources();
 		List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+
+		for (Resource resource : resources) {
+			authorities.add(new SimpleGrantedAuthority(resource.getSubLink()));
+		}
+
 		return authorities;
 	}
 

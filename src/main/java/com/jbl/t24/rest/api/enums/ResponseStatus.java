@@ -29,6 +29,7 @@ public enum ResponseStatus {
 	FOURZ19(419, "User is Disabled! Contact With System Administrator!"),
 	FOURZ20(420, "Credit Account Does Not Match With Given Branch Code!"),
 	FOURZ21(421, "Mobile/NID Number Mismatch With Given Account!"),
+	FOURZ22(422, "This User Don't Have Any Permission to Access this Application!"),
 	
 	FIVEZ0(500, "Internal Server Error!"),
 	FIVEZ3(503, "Service Unavailable!");

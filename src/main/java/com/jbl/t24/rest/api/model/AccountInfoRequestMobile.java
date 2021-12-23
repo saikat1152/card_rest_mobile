@@ -54,7 +54,7 @@ public class AccountInfoRequestMobile {
 	@Column(name = "response_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", updatable = true)
 	private Timestamp responseAt;
 
-	@Column(name = "http_request", columnDefinition = "clob check (http_request IS JSON)")
+	@Column(name = "http_request", length = 1024)
 	private String httpRequest;
 
 	@Column(name = "http_response", columnDefinition = "clob check (http_response IS JSON)")

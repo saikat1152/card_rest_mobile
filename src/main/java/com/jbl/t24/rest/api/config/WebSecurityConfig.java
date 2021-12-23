@@ -62,7 +62,8 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 				// only allow authenticate request without access token
 				.authorizeRequests().antMatchers("/mobile/token").permitAll().
 				// all other requests need to be authenticated
-				anyRequest().authenticated().and().
+				// anyRequest().authenticated().and().
+				antMatchers("/mobile/**").hasAnyAuthority(Integer.toString("MOBILEAPPS".hashCode())).and().
 				// make sure we use stateless session; session won't be used to
 				// store user's state.
 				exceptionHandling().authenticationEntryPoint(jwtAuthenticationEntryPoint).and().sessionManagement()

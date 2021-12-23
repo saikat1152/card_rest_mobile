@@ -1,6 +1,7 @@
 package com.jbl.t24.rest.api.controller;
 
 import java.sql.Timestamp;
+import java.util.Collection;
 import java.util.Objects;
 
 import javax.servlet.http.HttpServletRequest;
@@ -12,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -52,6 +54,7 @@ public class JwtAuthenticationController {
 	@Autowired
 	private ApiLogService apiLogService;
 
+	@SuppressWarnings("unlikely-arg-type")
 	@RequestMapping(value = "/mobile/token", method = RequestMethod.POST)
 	public ResponseEntity<?> createAuthenticationToken(@RequestBody ApiToken apiToken,
 			HttpServletRequest httpServletRequest) throws Exception {
@@ -139,11 +142,29 @@ public class JwtAuthenticationController {
 
 		final UserDetails userDetails = jwtInMemoryUserDetailsService.loadUserByUsername(userName);
 
-		final String token = jwtTokenUtil.generateToken(userDetails);
+		// Check this APP resource(MOBILEAPPS) assign to this user
 
+		boolean resourcePermission = false;
+		Collection<? extends GrantedAuthority> authorities = userDetails.getAuthorities();
+		for (GrantedAuthority grantedAuthority : authorities) {
+			String thisAppAuthority = Integer.toString("MOBILEAPPS".hashCode());
+			if (thisAppAuthority.equals(grantedAuthority.getAuthority())) {
+				resourcePermission = true;
+				break;
+			}
+		}
+		if (!resourcePermission) {
+			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
+					ResponseStatus.FOURZ22.getText(), ResponseStatus.FOURZ22.getValue());
+			this.updateInfo(apiLog, ow.writeValueAsString(jwtErrorResponse));
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+		}
+
+		// Generate token and return success data
+
+		final String token = jwtTokenUtil.generateToken(userDetails);
 		JwtResponse jwtResponse = new JwtResponse(token, JwtTokenUtil.JWT_TOKEN_VALIDITY, "n/a", userName, userName,
 				jwtTokenUtil.getIssuedAtDateFromToken(token), jwtTokenUtil.getExpirationDateFromToken(token));
-
 		this.updateInfo(apiLog, ow.writeValueAsString(jwtResponse));
 		return ResponseEntity.status(HttpStatus.OK).body(jwtResponse);
 	}
