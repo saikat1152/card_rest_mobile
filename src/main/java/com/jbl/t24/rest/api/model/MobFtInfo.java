@@ -39,7 +39,7 @@ public class MobFtInfo {
 
 	@NotBlank(message = "uniqueFtId is Blank")
 	// @Pattern(regexp = "^(EFT)[0-9]{13}$", message = "Narrative Length Not Valid")
-	@Column(name = "transaction_id", unique = true, nullable = false, length = 23)
+	@Column(name = "transaction_id", nullable = false, length = 23)
 	private String transactionId;
 
 	@Column(name = "debit_account", length = 63)

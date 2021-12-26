@@ -1,6 +1,6 @@
 package com.jbl.t24.rest.api.enums;
 
-public enum RemitterStatus {
+public enum MobFtStatus {
 
 	PENDING(1, "Pending"), 
 	SUCCESS(2, "Success"), 
@@ -9,7 +9,7 @@ public enum RemitterStatus {
 	private final int value;
 	private final String text;
 
-	RemitterStatus(int value, String text) {
+	MobFtStatus(int value, String text) {
 		this.value = value;
 		this.text = text;
 	}

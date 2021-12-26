@@ -11,9 +11,10 @@ public class CustomValidation {
 	private JwtUserService jwtUserService;
 
 	public boolean isBlankString(String string) {
+		System.out.println("string " + string);
 		return string == null || string.trim().isEmpty();
 	}
-	
+
 	public boolean isBlankDouble(Double doubleValue) {
 		return doubleValue == null || doubleValue <= 0;
 	}

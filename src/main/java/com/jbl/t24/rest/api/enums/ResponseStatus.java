@@ -16,7 +16,7 @@ public enum ResponseStatus {
 	FOURZ6(406, "Please check authorization header value! Missing value or Mismatch format!"),
 	FOURZ7(407, "Credit A/C number mismatch or not found!"),
 	FOURZ8(408, "Credit A/C number can't be empty!"),
-	FOURZ9(409, "Length Does Not Match!"),
+	FOURZ9(409, "Length Does Not Match! Check Unique ID, Debit & Credit Branch Code Length!"),
 	FOURZ10(410, "Cover A/C number missing or not found!"),
 	FOURZ11(411, "Cover A/C Branch Code Not Match!"),
 	FOURZ12(412, "Account Length Does Not Match!"),
@@ -30,6 +30,7 @@ public enum ResponseStatus {
 	FOURZ20(420, "Credit Account Does Not Match With Given Branch Code!"),
 	FOURZ21(421, "Mobile/NID Number Mismatch With Given Account!"),
 	FOURZ22(422, "This User Don't Have Any Permission to Access this Application!"),
+	FOURZ23(423, "Please Check Your Accept Currency & Try Again!"),
 	
 	FIVEZ0(500, "Internal Server Error!"),
 	FIVEZ3(503, "Service Unavailable!");

@@ -13,8 +13,6 @@ import com.jbl.t24.rest.api.repository.MobFtInfoRepo;
 @Transactional(readOnly = true)
 public class MobFtInfoService {
 
-	
-
 	@Autowired
 	private MobFtInfoRepo mobFtInfoRepository;
 
@@ -25,8 +23,8 @@ public class MobFtInfoService {
 		return mobFtInfoRepository.save(entity);
 	}
 
-	// public MobFtInfo findByNarrative(String uniqueFtId) {
-	// 	return mobFtInfoRepository.findByUniqueFtId(uniqueFtId);
-	// }
+	public MobFtInfo findByTransactionUniqueId(String transactionUniqueId) {
+		return mobFtInfoRepository.findByTransactionUniqueId(transactionUniqueId);
+	}
 
 }
