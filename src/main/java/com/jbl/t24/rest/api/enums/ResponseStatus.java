@@ -31,6 +31,8 @@ public enum ResponseStatus {
 	FOURZ21(421, "Mobile/NID Number Mismatch With Given Account!"),
 	FOURZ22(422, "This User Don't Have Any Permission to Access this Application!"),
 	FOURZ23(423, "Please Check Your Accept Currency & Try Again!"),
+	FOURZ24(424, "Unauthorize/Invalid Debit Account Category!"),
+	FOURZ25(425, "Unauthorize/Invalid Credit Account Category!"),
 	
 	FIVEZ0(500, "Internal Server Error!"),
 	FIVEZ3(503, "Service Unavailable!");

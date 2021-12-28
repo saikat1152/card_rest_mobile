@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.jbl.t24.rest.api.common.model.FtResponse;
 import com.jbl.t24.rest.api.common.model.JwtErrorResponse;
 import com.jbl.t24.rest.api.custom.helper.CustomHelper;
@@ -138,6 +140,8 @@ public class CbsFtController {
 
 		MobFtInfo mobFtInfoSaveExist = mobFtInfoService.findByTransactionUniqueId(transactionUniqueId);
 
+		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+
 		if (mobFtInfoSaveExist != null) {
 			int statusExist = mobFtInfoSaveExist.getStatus();
 			if (statusExist == MobFtStatus.SUCCESS.getValue()) {
@@ -183,7 +187,6 @@ public class CbsFtController {
 		TccUtility tccUtility = new TccUtility();
 		String responseData = tccUtility.sendRequest(requestOFS);
 		mobFtInfoSave.setOfsResponse(responseData);
-		mobFtInfoSave.setResponseAt(new Timestamp(System.currentTimeMillis()));
 		// System.out.println("responseData " + responseData);
 
 		if (customValidation.isBlankString(responseData) || responseData.length() <= 0) {
@@ -200,7 +203,7 @@ public class CbsFtController {
 					ResponseStatus.FIVEZ3.getValue());
 
 			mobFtInfoSave.setStatus(MobFtStatus.FAILED.getValue());
-			mobFtInfoService.save(mobFtInfoSave);
+			this.updateInfo(mobFtInfoSave, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
 		} else {
 			FtResponse ftResponse = new FtResponse();
@@ -257,6 +260,14 @@ public class CbsFtController {
 						ftResponse.setMessage(ResponseStatus.FOURZ7.getText());
 						ftResponse.setResponseCode(ResponseStatus.FOURZ7.getValue());
 						mobFtInfoSave.setStatus(MobFtStatus.FAILED.getValue());
+					} else if (responseData.contains(CBSResponseStr.customDebitAccountCategoryInvalid.getText())) {
+						ftResponse.setMessage(ResponseStatus.FOURZ24.getText());
+						ftResponse.setResponseCode(ResponseStatus.FOURZ24.getValue());
+						mobFtInfoSave.setStatus(MobFtStatus.FAILED.getValue());
+					} else if (responseData.contains(CBSResponseStr.customCreditAccountCategoryInvalid.getText())) {
+						ftResponse.setMessage(ResponseStatus.FOURZ25.getText());
+						ftResponse.setResponseCode(ResponseStatus.FOURZ25.getValue());
+						mobFtInfoSave.setStatus(MobFtStatus.FAILED.getValue());
 					} else if (responseData.contains(CBSResponseStr.customDebitAccountCoCodeMissing.getText())) {
 						ftResponse.setMessage(ResponseStatus.FOURZ11.getText());
 						ftResponse.setResponseCode(ResponseStatus.FOURZ11.getValue());
@@ -277,15 +288,15 @@ public class CbsFtController {
 					}
 					ftResponse.setAdditionalInfo(responseData);
 				}
-				mobFtInfoService.save(mobFtInfoSave);
+				this.updateInfo(mobFtInfoSave, ow.writeValueAsString(ftResponse));
 				return ResponseEntity.status(HttpStatus.OK).body(ftResponse);
 
 			} catch (Exception e) {
 				mobFtInfoSave.setStatus(MobFtStatus.FAILED.getValue());
-				mobFtInfoService.save(mobFtInfoSave);
 				ftResponse.setMessage(ResponseStatus.TWOZ1.getText());
 				ftResponse.setResponseCode(ResponseStatus.TWOZ1.getValue());
 				ftResponse.setAdditionalInfo(responseData);
+				this.updateInfo(mobFtInfoSave, ow.writeValueAsString(ftResponse));
 				return ResponseEntity.status(HttpStatus.OK).body(ftResponse);
 			}
 		}
@@ -314,9 +325,10 @@ public class CbsFtController {
 		return false;
 	}
 
-	/*
-	 * public void updateInfo(ApiLog apiLog, String responseStr) {
-	 * apiLog.setResponseAt(new Timestamp(System.currentTimeMillis()));
-	 * apiLog.setHttpResponse(responseStr); //apiLogService.save(apiLog); }
-	 */
+	public void updateInfo(MobFtInfo mobFtInfoSave, String responseStr) {
+		mobFtInfoSave.setResponseAt(new Timestamp(System.currentTimeMillis()));
+		mobFtInfoSave.setHttpResponse(responseStr);
+		mobFtInfoService.save(mobFtInfoSave);
+	}
+
 }
