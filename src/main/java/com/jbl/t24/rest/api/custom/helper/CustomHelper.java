@@ -4,15 +4,16 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.jbl.t24.rest.api.model.JwtUser;
 import com.jbl.t24.rest.api.service.JwtUserService;
 
 public class CustomHelper {
-	
+
 	@Autowired
 	private JwtUserService jwtUserService;
 
@@ -25,4 +26,15 @@ public class CustomHelper {
 		LocalDate outputDate = LocalDate.parse(output);
 		return outputDate;
 	}
+
+	public LocalDateTime getDateTimeFromOfsResponse(String ofsResponse) throws ParseException {
+		int indexOfDateTime = ofsResponse.indexOf("DATE.TIME=") + 10;
+		String dateStr = ofsResponse.substring(indexOfDateTime, indexOfDateTime + 10);
+		DateTimeFormatter df = DateTimeFormatter.ofPattern("yyMMddHHmm");
+		LocalDateTime outputDate = LocalDateTime.parse(dateStr, df);
+		return outputDate;
+	}
+	
+
+
 }

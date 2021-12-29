@@ -1,7 +1,7 @@
 package com.jbl.t24.rest.api.model;
 
 import java.sql.Timestamp;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -89,7 +89,7 @@ public class MobFtInfo {
 	private String ftRef;
 
 	@Column(name = "credited_date")
-	private LocalDate creditedDate;
+	private LocalDateTime creditedDate;
 
 	@Column(name = "request_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
 	private Timestamp requestAt;

@@ -17,7 +17,7 @@ public class AuditRevisionListener implements RevisionListener {
 		String currentUser = Optional.ofNullable(SecurityContextHolder.getContext())
 				.map(SecurityContext::getAuthentication).filter(Authentication::isAuthenticated)
 				.map(Authentication::getPrincipal).map(MyUserAccountDetails.class::cast)
-				.map(MyUserAccountDetails::getUsername).orElse("Demo-User");
+				.map(MyUserAccountDetails::getUsername).orElse("USER_REST_MOBILE");
 
 		AuditRevisionEntity audit = (AuditRevisionEntity) revisionEntity;
 		audit.setLogUser(currentUser);

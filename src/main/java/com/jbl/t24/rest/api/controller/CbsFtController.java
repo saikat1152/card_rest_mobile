@@ -1,7 +1,8 @@
 package com.jbl.t24.rest.api.controller;
 
 import java.sql.Timestamp;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -92,6 +93,7 @@ public class CbsFtController {
 		// Check Remittance Unique Id Length, it should be 20 character length
 
 		if (!customValidation.isRequiredLength(transactionUniqueId, 20)) {
+
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ9.getText(), ResponseStatus.FOURZ9.getValue());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
@@ -187,7 +189,7 @@ public class CbsFtController {
 		TccUtility tccUtility = new TccUtility();
 		String responseData = tccUtility.sendRequest(requestOFS);
 		mobFtInfoSave.setOfsResponse(responseData);
-		// System.out.println("responseData " + responseData);
+		System.out.println("responseData " + responseData);
 
 		if (customValidation.isBlankString(responseData) || responseData.length() <= 0) {
 
@@ -218,7 +220,7 @@ public class CbsFtController {
 
 				if (statusFlag.equals("1")) {
 					String ftRef = firstPart[0];
-					LocalDate creditedDate = customHelper.getDateFromFtRef(ftRef);
+					LocalDateTime creditedDate = customHelper.getDateTimeFromOfsResponse(responseData);
 
 					ftResponse.setFtRef(ftRef);
 					ftResponse.setMessage(ResponseStatus.TWOZ0.getText());
@@ -235,8 +237,10 @@ public class CbsFtController {
 						String duplicateSuccess[] = responseData.split(",");
 						String[] secondPart = duplicateSuccess[1].split("-");
 						String ftRef = secondPart[2];
+						String dateTime = secondPart[3];
 
-						LocalDate creditedDate = customHelper.getDateFromFtRef(ftRef);
+						DateTimeFormatter df = DateTimeFormatter.ofPattern("yyMMddHHmm");
+						LocalDateTime creditedDate = LocalDateTime.parse(dateTime, df);
 
 						ftResponse.setFtRef(ftRef);
 						ftResponse.setMessage(ResponseStatus.TWOZ2.getText());
