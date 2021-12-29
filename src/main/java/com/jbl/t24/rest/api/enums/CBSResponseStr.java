@@ -8,7 +8,6 @@ public enum CBSResponseStr {
 	creditAccountMissing("CREDIT.ACCT.NO:1:1=MISSING ACCOUNT - RECORD"),
 	debitAccountLessBalance("POSITION.TYPE:1:1=WITHDRAWL MAKES A/C BAL LESS THAN MIN BAL"),
 	lockedAmountBalance("Balance will fall below Locked"), 
-	accountNaturePersonal("FRD.AC.NATURE=Personal"),
 	customDebitAccountMissing("CUSTOM.DEBIT.ACCOUNT.MISSING"),
 	customCreditAccountMissing("CUSTOM.CREDIT.ACCOUNT.MISSING"),
 	customDebitAccountCoCodeMissing("CUSTOM.DEBIT.CO.CODE.MISSING"),

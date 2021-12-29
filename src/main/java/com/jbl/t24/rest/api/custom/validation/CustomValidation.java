@@ -1,14 +1,6 @@
 package com.jbl.t24.rest.api.custom.validation;
 
-import org.springframework.beans.factory.annotation.Autowired;
-
-import com.jbl.t24.rest.api.model.JwtUser;
-import com.jbl.t24.rest.api.service.JwtUserService;
-
 public class CustomValidation {
-
-	@Autowired
-	private JwtUserService jwtUserService;
 
 	public boolean isBlankString(String string) {
 		return string == null || string.trim().isEmpty();
@@ -37,19 +29,5 @@ public class CustomValidation {
 			return false;
 		}
 
-	}
-
-	public boolean checkRequestIP(String username, String remoteAddr) {
-		try {
-			JwtUser jwtUser = jwtUserService.findByUserName(username);
-			String allowIP = jwtUser.getWhitelistIp().trim();
-			if (allowIP.equals(remoteAddr)) {
-				return true;
-			}
-			return false;
-		} catch (Exception e) {
-
-		}
-		return false;
 	}
 }
