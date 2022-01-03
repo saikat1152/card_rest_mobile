@@ -27,8 +27,10 @@ import com.jbl.t24.rest.api.custom.validation.CustomValidation;
 import com.jbl.t24.rest.api.enums.CBSResponseStr;
 import com.jbl.t24.rest.api.enums.MobFtStatus;
 import com.jbl.t24.rest.api.enums.ResponseStatus;
+import com.jbl.t24.rest.api.model.AppConfiguration;
 import com.jbl.t24.rest.api.model.JwtUser;
 import com.jbl.t24.rest.api.model.MobFtInfo;
+import com.jbl.t24.rest.api.service.AppConfigurationService;
 import com.jbl.t24.rest.api.service.JwtUserService;
 import com.jbl.t24.rest.api.service.MobFtInfoService;
 import com.jbl.t24.rest.api.tccUtility.TccUtility;
@@ -40,6 +42,9 @@ public class CbsFtController {
 
 	@Autowired
 	private MobFtInfoService mobFtInfoService;
+
+	@Autowired
+	private AppConfigurationService appConfigurationService;
 
 	@Autowired
 	private JwtUserService jwtUserService;
@@ -92,7 +97,7 @@ public class CbsFtController {
 
 		// Check Remittance Unique Id Length, it should be 20 character length
 
-		if (!customValidation.isRequiredLength(transactionUniqueId, 20)) {
+		if (!customValidation.isRequiredLength(transactionUniqueId, 24)) {
 
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ9.getText(), ResponseStatus.FOURZ9.getValue());
@@ -124,6 +129,13 @@ public class CbsFtController {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
+		// Check parameter value and limit from apps configuration table
+
+		AppConfiguration appConfiguration = appConfigurationService.findByModuleCode("MOBILEAPPS");
+		
+		System.out.println(appConfiguration.getMaxAmountPerTransaction());
+		
+		
 		String ftCrDetails = purpose + " " + ft_type;
 		ftCrDetails = (ftCrDetails.length() > 56) ? ftCrDetails.substring(0, 56) : ftCrDetails;
 

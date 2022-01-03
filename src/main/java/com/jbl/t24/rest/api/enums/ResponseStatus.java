@@ -33,6 +33,12 @@ public enum ResponseStatus {
 	FOURZ23(423, "Please Check Your Accept Currency & Try Again!"),
 	FOURZ24(424, "Unauthorize/Invalid Debit Account Category!"),
 	FOURZ25(425, "Unauthorize/Invalid Credit Account Category!"),
+	FOURZ26(426, "Per Transaction Amount Limit Exceed!"),
+	FOURZ27(427, "Maximum Number of Retry Per Transaction Exceed!"),
+	FOURZ28(428, "Maximum Total Number of Debit Trasaction Per Day Exceed!"),
+	FOURZ29(429, "Maximum Total Debit Amount Per Day Exceed!"),
+	FOURZ30(430, "Maximum Total Number of Credit Trasaction Per Day Exceed!"),
+	FOURZ31(431, "Maximum Total Credit Amount Per Day Exceed!"),
 	
 	FIVEZ0(500, "Internal Server Error!"),
 	FIVEZ3(503, "Service Unavailable!");

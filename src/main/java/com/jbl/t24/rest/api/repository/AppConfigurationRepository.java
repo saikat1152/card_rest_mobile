@@ -8,4 +8,5 @@ import com.jbl.t24.rest.api.model.AppConfiguration;
 @Repository
 public interface AppConfigurationRepository extends JpaRepository<AppConfiguration, Integer> {
 
+	AppConfiguration findByModuleCode(String moduleCode);
 }

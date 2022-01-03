@@ -33,4 +33,8 @@ public class AppConfigurationService {
 	public void delete(AppConfiguration entity) {
 		appConfigurationRepository.delete(entity);
 	}
+
+	public AppConfiguration findByModuleCode(String moduleCode) {
+		return appConfigurationRepository.findByModuleCode(moduleCode);
+	}
 }
