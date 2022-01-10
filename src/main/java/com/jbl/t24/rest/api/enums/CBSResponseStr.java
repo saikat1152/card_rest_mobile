@@ -13,7 +13,8 @@ public enum CBSResponseStr {
 	customDebitAccountCoCodeMissing("CUSTOM.DEBIT.CO.CODE.MISSING"),
 	customCreditAccountCoCodeMissing("CUSTOM.CREDIT.CO.CODE.MISSING"),
 	customDebitAccountCategoryInvalid("CUSTOM.INVALID.CATEGORY.DEBIT.ACCOUNT"),
-	customCreditAccountCategoryInvalid("CUSTOM.INVALID.CATEGORY.CREDIT.ACCOUNT");
+	customCreditAccountCategoryInvalid("CUSTOM.INVALID.CATEGORY.CREDIT.ACCOUNT"),
+	cbsCredentialIssue("SECURITY VIOLATION DURING SIGN ON PROCESS");
 
 	private final String text;
 

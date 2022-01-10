@@ -132,12 +132,14 @@ public class CbsFtController {
 		// Check parameter value and limit from apps configuration table
 
 		AppConfiguration appConfiguration = appConfigurationService.findByModuleCode("MOBILEAPPS");
-		
+
 		System.out.println(appConfiguration.getMaxAmountPerTransaction());
 		
 		
-		String ftCrDetails = purpose + " " + ft_type;
+
+		String ftCrDetails = purpose + "-" + ft_type;
 		ftCrDetails = (ftCrDetails.length() > 56) ? ftCrDetails.substring(0, 56) : ftCrDetails;
+		ftCrDetails = ftCrDetails.replace(",", " ");
 
 		String requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + debitBranchCode
 				+ ",,DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
@@ -201,7 +203,7 @@ public class CbsFtController {
 		TccUtility tccUtility = new TccUtility();
 		String responseData = tccUtility.sendRequest(requestOFS);
 		mobFtInfoSave.setOfsResponse(responseData);
-		System.out.println("responseData " + responseData);
+		// System.out.println("responseData " + responseData);
 
 		if (customValidation.isBlankString(responseData) || responseData.length() <= 0) {
 
@@ -308,10 +310,15 @@ public class CbsFtController {
 				return ResponseEntity.status(HttpStatus.OK).body(ftResponse);
 
 			} catch (Exception e) {
-				mobFtInfoSave.setStatus(MobFtStatus.FAILED.getValue());
-				ftResponse.setMessage(ResponseStatus.TWOZ1.getText());
-				ftResponse.setResponseCode(ResponseStatus.TWOZ1.getValue());
+				if (responseData.contains(CBSResponseStr.cbsCredentialIssue.getText())) {
+					ftResponse.setMessage(ResponseStatus.FIVEZ3.getText());
+					ftResponse.setResponseCode(ResponseStatus.FIVEZ3.getValue());
+				} else {
+					ftResponse.setMessage(ResponseStatus.TWOZ1.getText());
+					ftResponse.setResponseCode(ResponseStatus.TWOZ1.getValue());
+				}
 				ftResponse.setAdditionalInfo(responseData);
+				mobFtInfoSave.setStatus(MobFtStatus.FAILED.getValue());
 				this.updateInfo(mobFtInfoSave, ow.writeValueAsString(ftResponse));
 				return ResponseEntity.status(HttpStatus.OK).body(ftResponse);
 			}
