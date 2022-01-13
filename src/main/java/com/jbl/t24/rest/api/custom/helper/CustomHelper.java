@@ -4,6 +4,8 @@ import java.text.ParseException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+import com.jbl.t24.rest.api.enums.ResponseStatus;
+
 public class CustomHelper {
 
 	public LocalDateTime getDateTimeFromOfsResponse(String ofsResponse) throws ParseException {
@@ -12,6 +14,15 @@ public class CustomHelper {
 		DateTimeFormatter df = DateTimeFormatter.ofPattern("yyMMddHHmm");
 		LocalDateTime outputDate = LocalDateTime.parse(dateStr, df);
 		return outputDate;
+	}
+
+	public String getResponseTextByValue(int value) {
+		for (ResponseStatus rs : ResponseStatus.values()) {
+			if (rs.getValue() == value) {
+				return rs.getText();
+			}
+		}
+		return null;
 	}
 
 }

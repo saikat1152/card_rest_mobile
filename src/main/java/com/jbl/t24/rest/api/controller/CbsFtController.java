@@ -1,6 +1,7 @@
 package com.jbl.t24.rest.api.controller;
 
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -55,6 +56,7 @@ public class CbsFtController {
 
 		// Check request IP and validate this IP in accept list
 
+		String host = httpServletRequest.getRemoteHost();
 		String remoteAddr = httpServletRequest.getHeader("X-FORWARDED-FOR");
 		if (remoteAddr == null) {
 			remoteAddr = httpServletRequest.getRemoteAddr();
@@ -66,7 +68,6 @@ public class CbsFtController {
 		if (!status) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ17.getText(), ResponseStatus.FOURZ17.getValue());
-			// this.updateInfo(apiLog, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
@@ -98,7 +99,6 @@ public class CbsFtController {
 		// Check Remittance Unique Id Length, it should be 20 character length
 
 		if (!customValidation.isRequiredLength(transactionUniqueId, 24)) {
-
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ9.getText(), ResponseStatus.FOURZ9.getValue());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
@@ -129,34 +129,10 @@ public class CbsFtController {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
-		// Check parameter value and limit from apps configuration table
-
-		AppConfiguration appConfiguration = appConfigurationService.findByModuleCode("MOBILEAPPS");
-
-		System.out.println(appConfiguration.getMaxAmountPerTransaction());
-		
-		
-
-		String ftCrDetails = purpose + "-" + ft_type;
-		ftCrDetails = (ftCrDetails.length() > 56) ? ftCrDetails.substring(0, 56) : ftCrDetails;
-		ftCrDetails = ftCrDetails.replace(",", " ");
-
-		String requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + debitBranchCode
-				+ ",,DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
-				+ ",DEBIT.AMOUNT=" + amount + ",FT.DR.DETAILS=" + transactionId + ",FT.CR.DETAILS=" + ftCrDetails
-				+ ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID=" + transactionUniqueId
-				+ ",ORDERING.BANK=JBL";
-
-		String host = httpServletRequest.getRemoteHost();
-
-		MobFtInfo mobFtInfoSave = null;
-
-		// check this trasaction if already exist or not in database by transaction
+		// check this transaction if already exist or not in database by transaction
 		// Unique Id, if exist and success just return result
 
 		MobFtInfo mobFtInfoSaveExist = mobFtInfoService.findByTransactionUniqueId(transactionUniqueId);
-
-		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
 		if (mobFtInfoSaveExist != null) {
 			int statusExist = mobFtInfoSaveExist.getStatus();
@@ -170,6 +146,70 @@ public class CbsFtController {
 				ftResponse.setCreditedDate(mobFtInfoSaveExist.getCreditedDate());
 				return ResponseEntity.status(HttpStatus.OK).body(ftResponse);
 			}
+		}
+
+		// get application configuration value
+
+		AppConfiguration appConfiguration = appConfigurationService.findByModuleCode("MOBILEAPPS");
+
+		// check per transaction amount limit
+
+		if (appConfiguration.getMaxAmountPerTransaction() != 0
+				&& amount > appConfiguration.getMaxAmountPerTransaction()) {
+			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
+					ResponseStatus.FOURZ26.getText(), ResponseStatus.FOURZ26.getValue());
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+		}
+
+		// check maximum total number of debit transaction per day
+
+		String todayDate = DateTimeFormatter.ofPattern("dd-MMM-yy").format(LocalDate.now()).toUpperCase();
+		int todayDebitTransaction = mobFtInfoService.getTodayDebitTransaction(todayDate, debitAccNo);
+		if (appConfiguration.getMaxDebitTransactionPerDay() != 0
+				&& todayDebitTransaction >= appConfiguration.getMaxDebitTransactionPerDay()) {
+			return errorResponsePrepare(ResponseStatus.FOURZ28.getText(), ResponseStatus.FOURZ28.getValue());
+		}
+
+		// check total amount of debit transaction per day
+
+		long todayDebitTransactionAmount = mobFtInfoService.getTodayDebitTransactionAmount(todayDate, debitAccNo);
+		if (appConfiguration.getTotalTransactionDebitAmountPerDay() != 0
+				&& (todayDebitTransactionAmount + amount) > appConfiguration.getTotalTransactionDebitAmountPerDay()) {
+			return errorResponsePrepare(ResponseStatus.FOURZ29.getText(), ResponseStatus.FOURZ29.getValue());
+		}
+
+		// check maximum total number of credit transaction per day
+
+		int todayCreditTransaction = mobFtInfoService.getTodayCreditTransaction(todayDate, creditAccNo);
+		if (appConfiguration.getMaxCreditTransactionPerDay() != 0
+				&& todayCreditTransaction >= appConfiguration.getMaxCreditTransactionPerDay()) {
+			return errorResponsePrepare(ResponseStatus.FOURZ30.getText(), ResponseStatus.FOURZ30.getValue());
+		}
+
+		// check total amount of credit transaction per day
+
+		long todayCreditTransactionAmount = mobFtInfoService.getTodayCreditTransactionAmount(todayDate, creditAccNo);
+		if (appConfiguration.getTotalTransactionCreditAmountPerDay() != 0
+				&& (todayCreditTransactionAmount + amount) > appConfiguration.getTotalTransactionCreditAmountPerDay()) {
+			return errorResponsePrepare(ResponseStatus.FOURZ31.getText(), ResponseStatus.FOURZ31.getValue());
+		}
+
+		String ftCrDetails = purpose + "-" + ft_type;
+		ftCrDetails = (ftCrDetails.length() > 56) ? ftCrDetails.substring(0, 56) : ftCrDetails;
+		ftCrDetails = ftCrDetails.replace(",", " ");
+
+		String requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + debitBranchCode
+				+ ",,DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
+				+ ",DEBIT.AMOUNT=" + amount + ",FT.DR.DETAILS=" + transactionId + ",FT.CR.DETAILS=" + ftCrDetails
+				+ ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID=" + transactionUniqueId
+				+ ",ORDERING.BANK=JBL";
+
+		MobFtInfo mobFtInfoSave = null;
+
+		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+
+		if (mobFtInfoSaveExist != null) {
+
 			mobFtInfoSave = mobFtInfoSaveExist;
 
 			// update amount and request ofs and others info
@@ -189,6 +229,7 @@ public class CbsFtController {
 			mobFtInfoSave.setRequestAt(new Timestamp(System.currentTimeMillis()));
 
 		} else {
+
 			// save remitter data into RemitterInfo table
 
 			mobFtInfo.setIp(remoteAddr);
@@ -323,6 +364,16 @@ public class CbsFtController {
 				return ResponseEntity.status(HttpStatus.OK).body(ftResponse);
 			}
 		}
+	}
+
+	private ResponseEntity<?> errorResponsePrepare(String text, int value) {
+		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, text, value);
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+	}
+
+	public ResponseEntity<?> errorResponsePrepare(String text, int value, HttpStatus httpStatus) {
+		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(httpStatus, text, value);
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 	}
 
 	public boolean checkRequestIP(String username, String remoteAddr) {

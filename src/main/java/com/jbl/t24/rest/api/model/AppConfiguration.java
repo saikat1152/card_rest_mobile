@@ -45,7 +45,7 @@ public class AppConfiguration {
 	private double totalTransactionDebitAmountPerDay;
 
 	@Column(name = "max_credit_transaction_per_day", length = 2, columnDefinition = "int default 0")
-	private int maxcreditTransactionPerDay;
+	private int maxCreditTransactionPerDay;
 
 	@Column(name = "total_transaction_credit_amount_per_day", columnDefinition = "Decimal(7,2) default 0.00")
 	private double totalTransactionCreditAmountPerDay;

@@ -6,6 +6,7 @@ import java.util.Date;
 import org.springframework.http.HttpStatus;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.jbl.t24.rest.api.custom.helper.CustomHelper;
 
 public class JwtErrorResponse {
 
@@ -18,7 +19,8 @@ public class JwtErrorResponse {
 
 	public JwtErrorResponse(HttpStatus status, String message, int responseCode) {
 		this.status = status;
-		this.message = message;
+		CustomHelper ch = new CustomHelper();
+		this.message = ch.getResponseTextByValue(responseCode);
 		this.responseCode = responseCode;
 	}
 

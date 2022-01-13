@@ -27,4 +27,20 @@ public class MobFtInfoService {
 		return mobFtInfoRepository.findByTransactionUniqueId(transactionUniqueId);
 	}
 
+	public int getTodayDebitTransaction(String todayDate, String debitAccNo) {
+		return mobFtInfoRepository.findTodayDebitTransaction(todayDate, debitAccNo);
+	}
+
+	public long getTodayDebitTransactionAmount(String todayDate, String debitAccNo) {
+		return mobFtInfoRepository.findTodayDebitTransactionAmount(todayDate, debitAccNo);
+	}
+	
+	public int getTodayCreditTransaction(String todayDate, String creditAccNo) {
+		return mobFtInfoRepository.findTodayCreditTransaction(todayDate, creditAccNo);
+	}
+
+	public long getTodayCreditTransactionAmount(String todayDate, String creditAccNo) {
+		return mobFtInfoRepository.findTodayCreditTransactionAmount(todayDate, creditAccNo);
+	}
+
 }

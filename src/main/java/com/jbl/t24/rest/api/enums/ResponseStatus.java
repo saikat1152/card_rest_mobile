@@ -2,28 +2,21 @@ package com.jbl.t24.rest.api.enums;
 
 public enum ResponseStatus {
 
-	TWOZ0(200, "Successfully Processed!"),
-	TWOZ1(201, "Transaction Failed!"),
-	TWOZ2(202, "This Transaction Already Successful! Duplicate Remittance Unique ID!"),
-	TWOZ3(203, "Transaction Failed! Duplicate Remittance Unique ID Error!"),
-	
-	FOURZ0(400, "Invalid Input Parameter Request!"), 
-	FOURZ1(401, "Username or Password doesn't match!"),
-	FOURZ2(402, "Authorization Key/Token Mismatch!"),
-	FOURZ3(403, "Token Expired!"),
-	FOURZ4(404, "The TOKEN is not valid!"),
-	FOURZ5(405, "Method Not Allowed!"),
+	TWOZ0(200, "Successfully Processed!"), TWOZ1(201, "Transaction Failed!"),
+	TWOZ2(202, "This Transaction Already Successful! Duplicate API Transaction Unique ID!"),
+	TWOZ3(203, "Transaction Failed! Duplicate API Transaction Unique ID Error!"),
+
+	FOURZ0(400, "Invalid Input Parameter Request!"), FOURZ1(401, "Username or Password doesn't match!"),
+	FOURZ2(402, "Authorization Key/Token Mismatch!"), FOURZ3(403, "Token Expired!"),
+	FOURZ4(404, "The TOKEN is not valid!"), FOURZ5(405, "Method Not Allowed!"),
 	FOURZ6(406, "Please check authorization header value! Missing value or Mismatch format!"),
-	FOURZ7(407, "Credit A/C number mismatch or not found!"),
-	FOURZ8(408, "Credit A/C number can't be empty!"),
+	FOURZ7(407, "Credit A/C number mismatch or not found!"), FOURZ8(408, "Credit A/C number can't be empty!"),
 	FOURZ9(409, "Length Does Not Match! Check Unique ID, Debit & Credit Branch Code Length!"),
-	FOURZ10(410, "Debit A/C number missing or not found!"),
-	FOURZ11(411, "Debit A/C Branch Code Not Match!"),
+	FOURZ10(410, "Debit A/C number missing or not found!"), FOURZ11(411, "Debit A/C Branch Code Not Match!"),
 	FOURZ12(412, "Account Length Does Not Match!"),
 	FOURZ13(413, "Account Number is Not Active Or Posting Restriction!"),
 	FOURZ14(414, "Debit Account Does Not Have Minimum Balance!"),
-	FOURZ15(415, "Unsupported Media Type/Wrong Input Parameter!"),
-	FOURZ16(416, "Required Request Body is Missing!"),
+	FOURZ15(415, "Unsupported Media Type/Wrong Input Parameter!"), FOURZ16(416, "Required Request Body is Missing!"),
 	FOURZ17(417, "Request IP Address is Not Allowed For This User!"),
 	FOURZ18(418, "Mandatory Field Can't be Empty or Null!"),
 	FOURZ19(419, "User is Disabled! Contact With System Administrator!"),
@@ -32,21 +25,18 @@ public enum ResponseStatus {
 	FOURZ22(422, "This User Don't Have Any Permission to Access this Application!"),
 	FOURZ23(423, "Please Check Your Accept Currency & Try Again!"),
 	FOURZ24(424, "Unauthorize/Invalid Debit Account Category!"),
-	FOURZ25(425, "Unauthorize/Invalid Credit Account Category!"),
-	FOURZ26(426, "Per Transaction Amount Limit Exceed!"),
+	FOURZ25(425, "Unauthorize/Invalid Credit Account Category!"), FOURZ26(426, "Per Transaction Amount Limit Exceed!"),
 	FOURZ27(427, "Maximum Number of Retry Per Transaction Exceed!"),
-	FOURZ28(428, "Maximum Total Number of Debit Trasaction Per Day Exceed!"),
+	FOURZ28(428, "Maximum Total Number of Debit Transaction Per Day Exceed!"),
 	FOURZ29(429, "Maximum Total Debit Amount Per Day Exceed!"),
-	FOURZ30(430, "Maximum Total Number of Credit Trasaction Per Day Exceed!"),
+	FOURZ30(430, "Maximum Total Number of Credit Transaction Per Day Exceed!"),
 	FOURZ31(431, "Maximum Total Credit Amount Per Day Exceed!"),
-	
-	FIVEZ0(500, "Internal Server Error!"),
-	FIVEZ3(503, "Service Unavailable!");
 
-		
+	FIVEZ0(500, "Internal Server Error!"), FIVEZ3(503, "Service Unavailable!");
+
 	private final int value;
 	private final String text;
-	
+
 	ResponseStatus(int value, String text) {
 		this.value = value;
 		this.text = text;
@@ -59,5 +49,5 @@ public enum ResponseStatus {
 	public String getText() {
 		return text;
 	}
-	
+
 }
