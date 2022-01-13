@@ -19,14 +19,14 @@ public class GlobalCtlrAdvice {
 	public ResponseEntity<?> globalExceptionHandler(Exception ex, WebRequest request) {
 
 		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-				ResponseStatus.FOURZ0.getText(), ResponseStatus.FOURZ0.getValue());
+				ResponseStatus.FOURZ0.getValue());
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 	}
 
 	@ExceptionHandler(HttpMediaTypeNotSupportedException.class)
 	public ResponseEntity<?> globalExceptionHandlerMediaType(Exception ex, WebRequest request) {
 
-		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.FORBIDDEN, ResponseStatus.FOURZ15.getText(),
+		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.FORBIDDEN,
 				ResponseStatus.FOURZ15.getValue());
 
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(jwtErrorResponse);
@@ -36,7 +36,7 @@ public class GlobalCtlrAdvice {
 	public ResponseEntity<?> globalExceptionHandlerReadable(Exception ex, WebRequest request) {
 
 		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR,
-				ResponseStatus.FOURZ16.getText(), ResponseStatus.FOURZ16.getValue());
+				ResponseStatus.FOURZ16.getValue());
 
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(jwtErrorResponse);
 	}
@@ -44,7 +44,7 @@ public class GlobalCtlrAdvice {
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
 	public ResponseEntity<?> globalExceptionHandlerReadableRequestMethod(Exception ex, WebRequest request) {
 
-		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.FORBIDDEN, ResponseStatus.FOURZ5.getText(),
+		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.FORBIDDEN,
 				ResponseStatus.FOURZ5.getValue());
 
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(jwtErrorResponse);

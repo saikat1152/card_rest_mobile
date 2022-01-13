@@ -54,20 +54,20 @@ public class CbsEnqController {
 
 		if (customValidation.isBlankString(accountNo)) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ8.getText(), ResponseStatus.FOURZ8.getValue());
+					ResponseStatus.FOURZ8.getValue());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
 		if (!customValidation.isAccountLengthValid(accountNo)) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ12.getText(), ResponseStatus.FOURZ12.getValue());
+					ResponseStatus.FOURZ12.getValue());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
 		// Mandatory field can't be empty or null
 		if (customValidation.isBlankString(mobile) || customValidation.isBlankString(nid)) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ18.getText(), ResponseStatus.FOURZ18.getValue());
+					ResponseStatus.FOURZ18.getValue());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
@@ -107,8 +107,7 @@ public class CbsEnqController {
 
 		if (responseData.equals("400") || responseData.equals("401") || responseData.equals("402")
 				|| responseData.equals("403")) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getText(),
-					ResponseStatus.FIVEZ3.getValue());
+			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getValue());
 			this.updateAccountInfo(accountInfoRequestMobileSave, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
 		} else {

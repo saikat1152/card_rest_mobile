@@ -13,11 +13,11 @@ public class JwtErrorResponse {
 	private HttpStatus status;
 	private String message;
 	private int responseCode;
-	
-	@JsonFormat(pattern="E, DD MMM Y HH:mm:ss z", timezone = "GMT+06")
+
+	@JsonFormat(pattern = "E, DD MMM Y HH:mm:ss z", timezone = "GMT+06")
 	private Timestamp timestamp = new Timestamp(new Date().getTime());
 
-	public JwtErrorResponse(HttpStatus status, String message, int responseCode) {
+	public JwtErrorResponse(HttpStatus status, int responseCode) {
 		this.status = status;
 		CustomHelper ch = new CustomHelper();
 		this.message = ch.getResponseTextByValue(responseCode);

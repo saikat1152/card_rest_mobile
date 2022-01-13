@@ -104,7 +104,7 @@ public class JwtAuthenticationController {
 		boolean status = this.checkRequestIP(userName, remoteAddr);
 		if (!status) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ17.getText(), ResponseStatus.FOURZ17.getValue());
+					ResponseStatus.FOURZ17.getValue());
 			this.updateInfo(apiLog, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
@@ -118,13 +118,13 @@ public class JwtAuthenticationController {
 			JwtUser jwtUser = jwtUserService.findByUserName(userName);
 			if (jwtUser != null && !basicToken.equals(jwtUser.getBasic_token())) {
 				JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-						ResponseStatus.FOURZ6.getText(), ResponseStatus.FOURZ6.getValue());
+						ResponseStatus.FOURZ6.getValue());
 				this.updateInfo(apiLog, ow.writeValueAsString(jwtErrorResponse));
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 			}
 		} else {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ0.getText(), ResponseStatus.FOURZ0.getValue());
+					ResponseStatus.FOURZ0.getValue());
 			this.updateInfo(apiLog, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
@@ -132,7 +132,7 @@ public class JwtAuthenticationController {
 		// validate grant_type
 		if (!grant_type.equals("authorizeme")) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ0.getText(), ResponseStatus.FOURZ0.getValue());
+					ResponseStatus.FOURZ0.getValue());
 			this.updateInfo(apiLog, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
@@ -155,7 +155,7 @@ public class JwtAuthenticationController {
 		}
 		if (!resourcePermission) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ22.getText(), ResponseStatus.FOURZ22.getValue());
+					ResponseStatus.FOURZ22.getValue());
 			this.updateInfo(apiLog, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}

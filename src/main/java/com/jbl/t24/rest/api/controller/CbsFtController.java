@@ -66,9 +66,7 @@ public class CbsFtController {
 		boolean status = this.checkRequestIP(userName, remoteAddr);
 
 		if (!status) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ17.getText(), ResponseStatus.FOURZ17.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+			return errorResponsePrepare(ResponseStatus.FOURZ17.getValue());
 		}
 
 		String transactionUniqueId = mobFtInfo.getTransactionUniqueId();
@@ -91,25 +89,19 @@ public class CbsFtController {
 				|| customValidation.isBlankString(creditAccNo) || customValidation.isBlankString(creditBranchCode)
 				|| customValidation.isBlankDouble(amount) || customValidation.isBlankString(currency)
 				|| customValidation.isBlankString(purpose) || customValidation.isBlankString(ft_type)) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ18.getText(), ResponseStatus.FOURZ18.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+			return errorResponsePrepare(ResponseStatus.FOURZ18.getValue());
 		}
 
 		// Check Remittance Unique Id Length, it should be 20 character length
 
 		if (!customValidation.isRequiredLength(transactionUniqueId, 24)) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ9.getText(), ResponseStatus.FOURZ9.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+			return errorResponsePrepare(ResponseStatus.FOURZ9.getValue());
 		}
 
 		// Debit Account length and Credit Account Length Check
 
 		if (!customValidation.isAccountLengthValid(debitAccNo) || !customValidation.isAccountLengthValid(creditAccNo)) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ12.getText(), ResponseStatus.FOURZ12.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+			return errorResponsePrepare(ResponseStatus.FOURZ12.getValue());
 		}
 
 		// Debit Account & Credit Account Co Code Length check, should be 4 character
@@ -117,16 +109,12 @@ public class CbsFtController {
 
 		if (!customValidation.isRequiredLength(debitBranchCode, 4)
 				|| !customValidation.isRequiredLength(creditBranchCode, 4)) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ9.getText(), ResponseStatus.FOURZ9.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+			return errorResponsePrepare(ResponseStatus.FOURZ9.getValue());
 		}
 
 		// Input currency check and it should be BDT
 		if (!currency.equals("BDT")) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ23.getText(), ResponseStatus.FOURZ23.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+			return errorResponsePrepare(ResponseStatus.FOURZ23.getValue());
 		}
 
 		// check this transaction if already exist or not in database by transaction
@@ -156,9 +144,7 @@ public class CbsFtController {
 
 		if (appConfiguration.getMaxAmountPerTransaction() != 0
 				&& amount > appConfiguration.getMaxAmountPerTransaction()) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ26.getText(), ResponseStatus.FOURZ26.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+			return errorResponsePrepare(ResponseStatus.FOURZ26.getValue());
 		}
 
 		// check maximum total number of debit transaction per day
@@ -167,7 +153,7 @@ public class CbsFtController {
 		int todayDebitTransaction = mobFtInfoService.getTodayDebitTransaction(todayDate, debitAccNo);
 		if (appConfiguration.getMaxDebitTransactionPerDay() != 0
 				&& todayDebitTransaction >= appConfiguration.getMaxDebitTransactionPerDay()) {
-			return errorResponsePrepare(ResponseStatus.FOURZ28.getText(), ResponseStatus.FOURZ28.getValue());
+			return errorResponsePrepare(ResponseStatus.FOURZ28.getValue());
 		}
 
 		// check total amount of debit transaction per day
@@ -175,7 +161,7 @@ public class CbsFtController {
 		long todayDebitTransactionAmount = mobFtInfoService.getTodayDebitTransactionAmount(todayDate, debitAccNo);
 		if (appConfiguration.getTotalTransactionDebitAmountPerDay() != 0
 				&& (todayDebitTransactionAmount + amount) > appConfiguration.getTotalTransactionDebitAmountPerDay()) {
-			return errorResponsePrepare(ResponseStatus.FOURZ29.getText(), ResponseStatus.FOURZ29.getValue());
+			return errorResponsePrepare(ResponseStatus.FOURZ29.getValue());
 		}
 
 		// check maximum total number of credit transaction per day
@@ -183,7 +169,7 @@ public class CbsFtController {
 		int todayCreditTransaction = mobFtInfoService.getTodayCreditTransaction(todayDate, creditAccNo);
 		if (appConfiguration.getMaxCreditTransactionPerDay() != 0
 				&& todayCreditTransaction >= appConfiguration.getMaxCreditTransactionPerDay()) {
-			return errorResponsePrepare(ResponseStatus.FOURZ30.getText(), ResponseStatus.FOURZ30.getValue());
+			return errorResponsePrepare(ResponseStatus.FOURZ30.getValue());
 		}
 
 		// check total amount of credit transaction per day
@@ -191,7 +177,7 @@ public class CbsFtController {
 		long todayCreditTransactionAmount = mobFtInfoService.getTodayCreditTransactionAmount(todayDate, creditAccNo);
 		if (appConfiguration.getTotalTransactionCreditAmountPerDay() != 0
 				&& (todayCreditTransactionAmount + amount) > appConfiguration.getTotalTransactionCreditAmountPerDay()) {
-			return errorResponsePrepare(ResponseStatus.FOURZ31.getText(), ResponseStatus.FOURZ31.getValue());
+			return errorResponsePrepare(ResponseStatus.FOURZ31.getValue());
 		}
 
 		String ftCrDetails = purpose + "-" + ft_type;
@@ -248,20 +234,14 @@ public class CbsFtController {
 
 		if (customValidation.isBlankString(responseData) || responseData.length() <= 0) {
 
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getText(),
-					ResponseStatus.FIVEZ3.getValue());
-
-			return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
-
+			return errorResponsePrepare(ResponseStatus.FIVEZ3.getValue(), HttpStatus.OK);
 		} else if (responseData.equals("400") || responseData.equals("401") || responseData.equals("402")
 				|| responseData.equals("403")) {
 
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getText(),
-					ResponseStatus.FIVEZ3.getValue());
-
+			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getValue());
 			mobFtInfoSave.setStatus(MobFtStatus.FAILED.getValue());
 			this.updateInfo(mobFtInfoSave, ow.writeValueAsString(jwtErrorResponse));
-			return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
+			return errorResponsePrepare(ResponseStatus.FIVEZ3.getValue(), HttpStatus.OK);
 		} else {
 			FtResponse ftResponse = new FtResponse();
 			ftResponse.setStatus(HttpStatus.OK);
@@ -366,13 +346,13 @@ public class CbsFtController {
 		}
 	}
 
-	private ResponseEntity<?> errorResponsePrepare(String text, int value) {
-		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, text, value);
+	private ResponseEntity<?> errorResponsePrepare(int value) {
+		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, value);
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 	}
 
-	public ResponseEntity<?> errorResponsePrepare(String text, int value, HttpStatus httpStatus) {
-		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(httpStatus, text, value);
+	public ResponseEntity<?> errorResponsePrepare(int value, HttpStatus httpStatus) {
+		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(httpStatus, value);
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 	}
 
