@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 
 import com.jbl.t24.rest.api.model.ApiLog;
 
+@Repository
 public interface ApiLogRepository extends JpaRepository<ApiLog, Integer> {
 
 }

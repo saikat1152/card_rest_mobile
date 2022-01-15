@@ -5,7 +5,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// import com.jbl.tccUtility.TccUtility;
 import com.jbl.t24.rest.api.model.MobFtInfo;
 import com.jbl.t24.rest.api.repository.MobFtInfoRepo;
 
