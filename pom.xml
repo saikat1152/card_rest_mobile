@@ -9,7 +9,7 @@
 		<version>2.5.4</version>
 		<relativePath /> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.jbl.rest.mobile</groupId>
+	<groupId>com.jbl.api</groupId>
 	<artifactId>rest.mobile</artifactId>
 	<version>0.0.1-RESTAPIMOBILE</version>
 	<packaging>war</packaging>
