@@ -1,5 +1,10 @@
 package com.jbl.api.rest.mobile.common.model;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
 public class AccountInfoNotFound {
 
 	private String message;
@@ -11,29 +16,4 @@ public class AccountInfoNotFound {
 		this.responseCode = responseCode;
 		this.isValid = isValid;
 	}
-
-	public String getMessage() {
-		return message;
-	}
-
-	public void setMessage(String message) {
-		this.message = message;
-	}
-
-	public int getResponseCode() {
-		return responseCode;
-	}
-
-	public void setResponseCode(int responseCode) {
-		this.responseCode = responseCode;
-	}
-
-	public boolean isValid() {
-		return isValid;
-	}
-
-	public void setValid(boolean isValid) {
-		this.isValid = isValid;
-	}
-
 }
