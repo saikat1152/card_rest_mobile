@@ -29,7 +29,6 @@ import com.jbl.api.rest.mobile.enums.CBSResponseStr;
 import com.jbl.api.rest.mobile.enums.MobFtStatus;
 import com.jbl.api.rest.mobile.enums.ResponseStatus;
 import com.jbl.api.rest.mobile.model.AppConfiguration;
-import com.jbl.api.rest.mobile.model.JwtUser;
 import com.jbl.api.rest.mobile.model.MobFtInfo;
 import com.jbl.api.rest.mobile.service.AppConfigurationService;
 import com.jbl.api.rest.mobile.service.JwtUserService;
@@ -352,29 +351,6 @@ public class CbsFtController {
 	public ResponseEntity<?> errorResponsePrepare(int value, HttpStatus httpStatus) {
 		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(httpStatus, value);
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
-	}
-
-	public boolean checkRequestIP(String username, String remoteAddr) {
-		try {
-			JwtUser jwtUser = jwtUserService.findByUserName(username);
-			String allowIP = jwtUser.getWhitelistIp().trim();
-			String[] spiltData = allowIP.split(",");
-
-			String[] splitRemoteAddrs = remoteAddr.split(",");
-
-			for (String remoteIpValue : splitRemoteAddrs) {
-				for (String ipValue : spiltData) {
-					remoteIpValue = remoteIpValue.trim();
-					if (remoteIpValue.equals(ipValue)) {
-						return true;
-					}
-				}
-			}
-			return false;
-		} catch (Exception e) {
-			System.out.println(e);
-		}
-		return false;
 	}
 
 	public void updateInfo(MobFtInfo mobFtInfoSave, String responseStr) {
