@@ -54,6 +54,8 @@ public class CbsFtController {
 	public ResponseEntity<?> FundTrasfer(@RequestBody MobFtInfo mobFtInfo, HttpServletRequest httpServletRequest)
 			throws Exception {
 
+		CustomValidation customValidation = new CustomValidation();
+
 		// Check request IP and validate this IP in accept list
 
 		String host = httpServletRequest.getRemoteHost();
@@ -63,8 +65,7 @@ public class CbsFtController {
 		}
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		String userName = authentication.getName();
-		boolean status = this.checkRequestIP(userName, remoteAddr);
-
+		boolean status = customValidation.checkRequestIP(userName, remoteAddr);
 		if (!status) {
 			return errorResponsePrepare(ResponseStatus.FOURZ17.getValue());
 		}
@@ -80,7 +81,6 @@ public class CbsFtController {
 		String purpose = mobFtInfo.getPurpose();
 		String ft_type = mobFtInfo.getFtType();
 
-		CustomValidation customValidation = new CustomValidation();
 		CustomHelper customHelper = new CustomHelper();
 
 		// Mandatory field can't be empty or null

@@ -42,9 +42,27 @@ public class CbsEnqController {
 	public ResponseEntity<?> getAccountInfo(@Valid @NotBlank @RequestParam Map<String, String> requestParams,
 			HttpServletRequest httpServletRequest) throws Exception {
 
+		CustomValidation customValidation = new CustomValidation();
+
+		// Check request IP and validate this IP in accept list
+
+		String host = httpServletRequest.getRemoteHost();
+		String remoteAddr = httpServletRequest.getHeader("X-FORWARDED-FOR");
+		if (remoteAddr == null) {
+			remoteAddr = httpServletRequest.getRemoteAddr();
+		}
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String userName = authentication.getName();
+		boolean status = customValidation.checkRequestIP(userName, remoteAddr);
+		if (!status) {
+			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
+					ResponseStatus.FOURZ17.getValue());
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+		}
+
 		String accountNo = requestParams.get("accountNo");
 		Objects.requireNonNull(accountNo);
-		CustomValidation customValidation = new CustomValidation();
+
 		if (customValidation.isBlankString(accountNo)) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ8.getValue());
@@ -62,13 +80,7 @@ public class CbsEnqController {
 		// save log and request data into account info request table
 
 		AccountInfoRequestMobile accountInfoRequestMobile = new AccountInfoRequestMobile();
-		String remoteAddr = httpServletRequest.getHeader("X-FORWARDED-FOR");
-		if (remoteAddr == null) {
-			remoteAddr = httpServletRequest.getRemoteAddr();
-		}
-		String host = httpServletRequest.getRemoteHost();
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		accountInfoRequestMobile.setJwtUserName(authentication.getName());
+		accountInfoRequestMobile.setJwtUserName(userName);
 		accountInfoRequestMobile.setIp(remoteAddr);
 		accountInfoRequestMobile.setHostName(host);
 		accountInfoRequestMobile.setOfsRequest(requestOFS);
@@ -144,6 +156,24 @@ public class CbsEnqController {
 	public ResponseEntity<?> accountInfoValidation(@Valid @NotBlank @RequestParam Map<String, String> requestParams,
 			HttpServletRequest httpServletRequest) throws Exception {
 
+		CustomValidation customValidation = new CustomValidation();
+
+		// Check request IP and validate this IP in accept list
+
+		String host = httpServletRequest.getRemoteHost();
+		String remoteAddr = httpServletRequest.getHeader("X-FORWARDED-FOR");
+		if (remoteAddr == null) {
+			remoteAddr = httpServletRequest.getRemoteAddr();
+		}
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String userName = authentication.getName();
+		boolean status = customValidation.checkRequestIP(userName, remoteAddr);
+		if (!status) {
+			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
+					ResponseStatus.FOURZ17.getValue());
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+		}
+
 		String accountNo = requestParams.get("accountNo");
 		String mobile = requestParams.get("mobile");
 		String nid = requestParams.get("nid");
@@ -151,8 +181,6 @@ public class CbsEnqController {
 		Objects.requireNonNull(accountNo);
 		Objects.requireNonNull(mobile);
 		Objects.requireNonNull(nid);
-
-		CustomValidation customValidation = new CustomValidation();
 
 		if (customValidation.isBlankString(accountNo)) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
@@ -181,12 +209,6 @@ public class CbsEnqController {
 		// save log and request data into account info request table
 
 		AccountInfoRequestMobile accountInfoRequestMobile = new AccountInfoRequestMobile();
-		String remoteAddr = httpServletRequest.getHeader("X-FORWARDED-FOR");
-		if (remoteAddr == null) {
-			remoteAddr = httpServletRequest.getRemoteAddr();
-		}
-		String host = httpServletRequest.getRemoteHost();
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		accountInfoRequestMobile.setJwtUserName(authentication.getName());
 		accountInfoRequestMobile.setIp(remoteAddr);
 		accountInfoRequestMobile.setHostName(host);
