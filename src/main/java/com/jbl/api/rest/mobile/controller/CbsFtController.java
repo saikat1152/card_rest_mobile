@@ -65,7 +65,7 @@ public class CbsFtController {
 		}
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		String userName = authentication.getName();
-		boolean status = customValidation.checkRequestIP(userName, remoteAddr);
+		boolean status = customValidation.checkRequestIP(jwtUserService, userName, remoteAddr);
 		if (!status) {
 			return errorResponsePrepare(ResponseStatus.FOURZ17.getValue());
 		}
@@ -226,11 +226,9 @@ public class CbsFtController {
 			mobFtInfoSave = mobFtInfoService.save(mobFtInfo);
 		}
 
-		// System.out.println("requestOFS: " + requestOFS);
 		TccUtility tccUtility = new TccUtility();
 		String responseData = tccUtility.sendRequest(requestOFS);
 		mobFtInfoSave.setOfsResponse(responseData);
-		// System.out.println("responseData " + responseData);
 
 		if (customValidation.isBlankString(responseData) || responseData.length() <= 0) {
 

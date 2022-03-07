@@ -28,6 +28,7 @@ import com.jbl.api.rest.mobile.custom.validation.CustomValidation;
 import com.jbl.api.rest.mobile.enums.ResponseStatus;
 import com.jbl.api.rest.mobile.model.AccountInfoRequestMobile;
 import com.jbl.api.rest.mobile.service.AccountInfoRequestMobileService;
+import com.jbl.api.rest.mobile.service.JwtUserService;
 import com.jbl.api.rest.mobile.tccUtility.TccUtility;
 
 @RestController
@@ -37,6 +38,9 @@ public class CbsEnqController {
 
 	@Autowired
 	private AccountInfoRequestMobileService accountInfoRequestMobileService;
+
+	@Autowired
+	private JwtUserService jwtUserService;
 
 	@RequestMapping(value = "/accountinfo", method = RequestMethod.GET)
 	public ResponseEntity<?> getAccountInfo(@Valid @NotBlank @RequestParam Map<String, String> requestParams,
@@ -53,7 +57,7 @@ public class CbsEnqController {
 		}
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		String userName = authentication.getName();
-		boolean status = customValidation.checkRequestIP(userName, remoteAddr);
+		boolean status = customValidation.checkRequestIP(jwtUserService, userName, remoteAddr);
 		if (!status) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ17.getValue());
@@ -167,7 +171,7 @@ public class CbsEnqController {
 		}
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		String userName = authentication.getName();
-		boolean status = customValidation.checkRequestIP(userName, remoteAddr);
+		boolean status = customValidation.checkRequestIP(jwtUserService, userName, remoteAddr);
 		if (!status) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ17.getValue());
@@ -224,8 +228,6 @@ public class CbsEnqController {
 				.save(accountInfoRequestMobile);
 
 		String responseData = tccUtility.sendRequest(requestOFS);
-
-		System.out.println("responseData" + responseData);
 
 		accountInfoRequestMobileSave.setOfsResponse(responseData);
 		accountInfoRequestMobileSave.setResponseAt(new Timestamp(System.currentTimeMillis()));

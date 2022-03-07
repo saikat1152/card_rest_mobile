@@ -29,6 +29,7 @@ import com.jbl.api.rest.mobile.common.model.ApiToken;
 import com.jbl.api.rest.mobile.common.model.JwtErrorResponse;
 import com.jbl.api.rest.mobile.common.model.JwtResponse;
 import com.jbl.api.rest.mobile.config.JwtTokenUtil;
+import com.jbl.api.rest.mobile.custom.validation.CustomValidation;
 import com.jbl.api.rest.mobile.enums.ResponseStatus;
 import com.jbl.api.rest.mobile.model.ApiLog;
 import com.jbl.api.rest.mobile.model.JwtUser;
@@ -100,8 +101,9 @@ public class JwtAuthenticationController {
 		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
 		// check request IP address is authorize or not
+		CustomValidation customValidation = new CustomValidation();
 
-		boolean status = this.checkRequestIP(userName, remoteAddr);
+		boolean status = customValidation.checkRequestIP(jwtUserService, userName, remoteAddr);
 		if (!status) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ17.getValue());
@@ -167,29 +169,6 @@ public class JwtAuthenticationController {
 				jwtTokenUtil.getIssuedAtDateFromToken(token), jwtTokenUtil.getExpirationDateFromToken(token));
 		this.updateInfo(apiLog, ow.writeValueAsString(jwtResponse));
 		return ResponseEntity.status(HttpStatus.OK).body(jwtResponse);
-	}
-
-	public boolean checkRequestIP(String username, String remoteAddr) {
-		try {
-			JwtUser jwtUser = jwtUserService.findByUserName(username);
-			String allowIP = jwtUser.getWhitelistIp().trim();
-			String[] spiltData = allowIP.split(",");
-
-			String[] splitRemoteAddrs = remoteAddr.split(",");
-
-			for (String remoteIpValue : splitRemoteAddrs) {
-				for (String ipValue : spiltData) {
-					remoteIpValue = remoteIpValue.trim();
-					if (remoteIpValue.equals(ipValue)) {
-						return true;
-					}
-				}
-			}
-			return false;
-		} catch (Exception e) {
-			System.out.println(e);
-		}
-		return false;
 	}
 
 	public void updateInfo(ApiLog apiLog, String responseStr) {
