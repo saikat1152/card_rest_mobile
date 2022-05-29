@@ -16,8 +16,7 @@ public class MiniStatement {
 
 	@JsonSerialize(using = LocalDateTimeSerializer.class)
 	@JsonDeserialize(using = LocalDateTimeDeserializer.class)
-	private LocalDateTime creditedDate;
-
+	private LocalDateTime txnDate;
 	private Double amount;
-	private Double txnType;
+	private String txnType;
 }
