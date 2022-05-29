@@ -6,6 +6,7 @@ public enum ResponseStatus {
 	TWOZ1(201, "Transaction Failed!"),
 	TWOZ2(202, "This Transaction Already Successful! Duplicate API Transaction Unique ID!"),
 	TWOZ3(203, "Transaction Failed! Duplicate API Transaction Unique ID Error!"),
+	TWOZ4(204, "A Request Is Already In Progress With This Unique ID! Please Try Again Later!"),
 
 	FOURZ0(400, "Invalid Input Parameter Request!"), 
 	FOURZ1(401, "Username or Password doesn't match!"),

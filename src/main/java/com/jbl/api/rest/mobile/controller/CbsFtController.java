@@ -132,6 +132,12 @@ public class CbsFtController {
 				ftResponse.setResponseCode(ResponseStatus.TWOZ2.getValue());
 				ftResponse.setCreditedDate(mobFtInfoSaveExist.getCreditedDate());
 				return ResponseEntity.status(HttpStatus.OK).body(ftResponse);
+			} else if (statusExist == MobFtStatus.PENDING.getValue()) {
+				Long requestAtTime = mobFtInfoSaveExist.getRequestAt().getTime();
+				Long timeDiffSec = (System.currentTimeMillis() - requestAtTime) / 1000;
+				if (timeDiffSec <= 180) {
+					return errorResponsePrepare(ResponseStatus.TWOZ4.getValue(), HttpStatus.OK);
+				}
 			}
 		}
 
@@ -265,7 +271,6 @@ public class CbsFtController {
 				} else {
 
 					if (responseData.contains(CBSResponseStr.alreadySuccessDuplicate.getText())) {
-
 						String duplicateSuccess[] = responseData.split(",");
 						String[] secondPart = duplicateSuccess[1].split("-");
 						String ftRef = secondPart[2];
