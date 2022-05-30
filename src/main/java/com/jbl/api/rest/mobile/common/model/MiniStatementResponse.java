@@ -17,4 +17,5 @@ public class MiniStatementResponse {
 	private int noOfTxnAvailable;
 	private List<MiniStatement> statementDetails;
 	private int responseCode;
+	private boolean isValid = true;
 }

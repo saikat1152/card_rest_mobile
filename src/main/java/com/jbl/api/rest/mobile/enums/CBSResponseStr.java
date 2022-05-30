@@ -2,7 +2,7 @@ package com.jbl.api.rest.mobile.enums;
 
 public enum CBSResponseStr {
 
-	alreadySuccessDuplicate("ALREADY.SUCCESS.DUPLICATE.AT.UNIQUE.ID"),
+	alreadySuccessDuplicate("ALREADY.SUCCESS.DUPLICATE.AT.UNIQUE.ID"), 
 	failedDuplicate("FAILED.DUPLICATE.AT.UNIQUE.ID"),
 	debitAccountMissing("DEBIT.ACCT.NO:1:1=MISSING ACCOUNT - RECORD"),
 	creditAccountMissing("CREDIT.ACCT.NO:1:1=MISSING ACCOUNT - RECORD"),
@@ -14,7 +14,8 @@ public enum CBSResponseStr {
 	customCreditAccountCoCodeMissing("CUSTOM.CREDIT.CO.CODE.MISSING"),
 	customDebitAccountCategoryInvalid("CUSTOM.INVALID.CATEGORY.DEBIT.ACCOUNT"),
 	customCreditAccountCategoryInvalid("CUSTOM.INVALID.CATEGORY.CREDIT.ACCOUNT"),
-	cbsCredentialIssue("SECURITY VIOLATION DURING SIGN ON PROCESS");
+	cbsCredentialIssue("SECURITY VIOLATION DURING SIGN ON PROCESS"),
+	enqAccountNotFound("No records were found that matched the selection criteria");
 
 	private final String text;
 
