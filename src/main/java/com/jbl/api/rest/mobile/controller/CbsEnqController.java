@@ -394,6 +394,12 @@ public class CbsEnqController {
 						miniStatement.setTxnDate(txnDate);
 						miniStatement.setTxnType(txnAsArray[1]);
 						miniStatement.setAmount(Double.parseDouble(txnAsArray[2]));
+						if (txnAsArray.length > 3) {
+							miniStatement.setTxnDescription(txnAsArray[3]);
+						}
+						if (txnAsArray.length > 4) {
+							miniStatement.setTxnNarrative(txnAsArray[4]);
+						}
 						miniList.add(miniStatement);
 					}
 

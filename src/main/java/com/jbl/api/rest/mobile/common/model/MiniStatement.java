@@ -19,4 +19,6 @@ public class MiniStatement {
 	private LocalDate txnDate;
 	private Double amount;
 	private String txnType;
+	private String txnDescription;
+	private String txnNarrative;
 }
