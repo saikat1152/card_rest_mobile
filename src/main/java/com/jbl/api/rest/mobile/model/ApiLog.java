@@ -9,6 +9,8 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -43,6 +45,7 @@ public class ApiLog {
 	@Column(name = "http_response", columnDefinition = "JSON")
 	private String httpResponse;
 
+	@CreationTimestamp
 	@Column(name = "request_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", updatable = false)
 	private Timestamp requestAt;
 

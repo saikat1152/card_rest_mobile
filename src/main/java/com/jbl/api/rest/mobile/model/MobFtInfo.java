@@ -91,10 +91,10 @@ public class MobFtInfo {
 	@Column(name = "credited_date")
 	private LocalDateTime creditedDate;
 
-	@Column(name = "request_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+	@CreationTimestamp
+	@Column(name = "request_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", updatable = false)
 	private Timestamp requestAt;
 
-	@CreationTimestamp
 	@Column(name = "response_at", columnDefinition = "TIMESTAMP", updatable = true)
 	private Timestamp responseAt;
 

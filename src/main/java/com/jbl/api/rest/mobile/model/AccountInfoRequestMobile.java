@@ -52,10 +52,10 @@ public class AccountInfoRequestMobile {
 	@Column(name = "hostname", length = 127)
 	private String hostName;
 
+	@CreationTimestamp
 	@Column(name = "request_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", updatable = false)
 	private Timestamp requestAt;
 
-	@CreationTimestamp
 	@Column(name = "response_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", updatable = true)
 	private Timestamp responseAt;
 

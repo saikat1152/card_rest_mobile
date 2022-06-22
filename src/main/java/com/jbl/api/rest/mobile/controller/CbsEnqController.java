@@ -3,6 +3,7 @@ package com.jbl.api.rest.mobile.controller;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -28,16 +29,18 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import com.jbl.api.rest.mobile.common.model.AccountInfoApp;
 import com.jbl.api.rest.mobile.common.model.AccountInfoNotFound;
 import com.jbl.api.rest.mobile.common.model.JwtErrorResponse;
-import com.jbl.api.rest.mobile.common.model.MiniStatement;
-import com.jbl.api.rest.mobile.common.model.MiniStatementResponse;
+import com.jbl.api.rest.mobile.common.model.TransactionReport;
+import com.jbl.api.rest.mobile.common.model.TransactionReportResponse;
 import com.jbl.api.rest.mobile.custom.validation.CustomValidation;
 import com.jbl.api.rest.mobile.enums.CBSResponseStr;
 import com.jbl.api.rest.mobile.enums.ResponseStatus;
 import com.jbl.api.rest.mobile.model.AccountInfoRequestMobile;
 import com.jbl.api.rest.mobile.model.MiniStatementRequest;
+import com.jbl.api.rest.mobile.model.RequestLog;
 import com.jbl.api.rest.mobile.service.AccountInfoRequestMobileService;
 import com.jbl.api.rest.mobile.service.JwtUserService;
 import com.jbl.api.rest.mobile.service.MiniStatementRequestService;
+import com.jbl.api.rest.mobile.service.RequestLogService;
 import com.jbl.api.rest.mobile.tccUtility.TccUtility;
 
 @RestController
@@ -53,6 +56,9 @@ public class CbsEnqController {
 
 	@Autowired
 	private MiniStatementRequestService miniStatementRequestService;
+
+	@Autowired
+	private RequestLogService requestLogService;
 
 	@RequestMapping(value = "/accountinfo", method = RequestMethod.GET)
 	public ResponseEntity<?> getAccountInfo(@Valid @NotBlank @RequestParam Map<String, String> requestParams,
@@ -301,14 +307,13 @@ public class CbsEnqController {
 		}
 	}
 
-	@RequestMapping(value = "/accountministatement", method = RequestMethod.GET)
-	public ResponseEntity<?> getAccountMiniStatement(@Valid @NotBlank @RequestParam Map<String, String> requestParams,
+	@RequestMapping(value = "/transactionreport", method = RequestMethod.GET)
+	public ResponseEntity<?> getTransactionReport(@Valid @NotBlank @RequestParam Map<String, String> requestParams,
 			HttpServletRequest httpServletRequest) throws Exception {
 
 		CustomValidation customValidation = new CustomValidation();
 
 		// Check request IP and validate this IP in accept list
-
 		String host = httpServletRequest.getRemoteHost();
 		String remoteAddr = httpServletRequest.getHeader("X-FORWARDED-FOR");
 		if (remoteAddr == null) {
@@ -323,106 +328,94 @@ public class CbsEnqController {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
-		String accountNo = requestParams.get("accountNo");
-		Objects.requireNonNull(accountNo);
+		String requestUri = httpServletRequest.getRequestURI();
+		String dateFrom = requestParams.get("dateFrom");
+		String dateTo = requestParams.get("dateTo");
+		String transactionUniqueId = requestParams.get("transactionUniqueId");
 
-		// Define No Of Transaction Default Into 15
-		int noOfTxn = 15;
-		String noOfTxnStr = requestParams.get("noOfTxn");
-		if (!customValidation.isBlankString(noOfTxnStr)) {
-			noOfTxn = Integer.parseInt(noOfTxnStr);
-		}
-
-		if (customValidation.isBlankString(accountNo)) {
+		if (customValidation.isBlankString(dateFrom) && customValidation.isBlankString(dateTo)
+				&& customValidation.isBlankString(transactionUniqueId)) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ8.getValue());
+					ResponseStatus.FOURZ18.getValue());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
-		if (!customValidation.isAccountLengthValid(accountNo)) {
-			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ12.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
-		}
+
+		String valueDate = !customValidation.isBlankString(dateFrom) ? dateFrom.replace("-", "") : "";
+		valueDate = !customValidation.isBlankString(dateTo) ? (valueDate + " " + dateTo.replace("-", "")) : valueDate;
+		valueDate = valueDate.trim();
 
 		TccUtility tccUtility = new TccUtility();
-		String requestOFS = "ENQUIRY.SELECT,,,E.MOB.MINI.STMT,ACCOUNT:EQ=" + accountNo + ",NO.OF.TXNS:EQ=" + noOfTxn;
+		String requestOFS = "ENQUIRY.SELECT,,,E.JBL.API.MOB.TRN.LIST";
+		requestOFS = !customValidation.isBlankString(valueDate) ? (requestOFS + ",VALUE.DATE:EQ=" + valueDate)
+				: requestOFS;
+		requestOFS = !customValidation.isBlankString(transactionUniqueId)
+				? (requestOFS + ",@ID:EQ=" + transactionUniqueId)
+				: requestOFS;
 
-		// save log and request data into account info request table
+		// save log and request data into request log table
+		RequestLog requestLog = new RequestLog();
+		requestLog.setJwtUserName(userName);
+		requestLog.setOfsRequest(requestOFS);
+		requestLog.setIp(remoteAddr);
+		requestLog.setHostName(host);
+		requestLog.setHttpRequest(requestParams.toString());
+		requestLog.setRequestUri(requestUri);
 
-		MiniStatementRequest miniStatementRequest = new MiniStatementRequest();
-		miniStatementRequest.setJwtUserName(userName);
-		miniStatementRequest.setAccountNo(accountNo);
-		miniStatementRequest.setNoOfTxn(noOfTxn);
-		miniStatementRequest.setOfsRequest(requestOFS);
-		miniStatementRequest.setIp(remoteAddr);
-		miniStatementRequest.setHostName(host);
-		miniStatementRequest.setHttpRequest(requestParams.toString());
-		miniStatementRequest.setRequestAt(new Timestamp(System.currentTimeMillis()));
-
-		MiniStatementRequest miniStatementRequestSave = miniStatementRequestService.save(miniStatementRequest);
+		RequestLog requestLogSave = requestLogService.save(requestLog);
 		String responseData = tccUtility.sendRequest(requestOFS);
 
-		miniStatementRequestSave.setOfsResponse(responseData);
 		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
 		if (responseData.equals("400") || responseData.equals("401") || responseData.equals("402")
 				|| responseData.equals("403")) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getValue());
-			this.updateMiniStatement(miniStatementRequestSave, ow.writeValueAsString(jwtErrorResponse));
+			this.updateRequestLog(requestLogSave, ow.writeValueAsString(jwtErrorResponse));
 			return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
 		} else {
 			try {
+				TransactionReportResponse transactionReportResponse = new TransactionReportResponse();
+				transactionReportResponse.setStatus(HttpStatus.OK);
+				transactionReportResponse.setResponseCode(ResponseStatus.TWOZ0.getValue());
+				transactionReportResponse.setMessage(ResponseStatus.TWOZ0.getText());
 
 				if (responseData.contains(CBSResponseStr.enqAccountNotFound.getText())) {
-					AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(ResponseStatus.FOURZ13.getText(),
-							ResponseStatus.FOURZ13.getValue(), false);
-					this.updateMiniStatement(miniStatementRequestSave, ow.writeValueAsString(accountInfoNotFound));
-					return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
-
+					this.updateRequestLog(requestLogSave, ow.writeValueAsString(transactionReportResponse));
+					return ResponseEntity.status(HttpStatus.OK).body(transactionReportResponse);
 				} else {
-					List<MiniStatement> miniList = new ArrayList<>();
+					List<TransactionReport> txnList = new ArrayList<>();
+					DateTimeFormatter df = new DateTimeFormatterBuilder().parseCaseInsensitive()
+							.appendPattern("dd MMM yyyy").toFormatter();
 
-					String responseDataTrim = responseData.substring(2);
-					String spiltData = responseDataTrim.replace("\"", "");
-					String[] responseAsArray = spiltData.split(",");
-
+					String responseDataTrim = responseData.substring(responseData.indexOf("Narrative::Narrative,") + 22,
+							responseData.length());
+					String[] responseAsArray = responseDataTrim.split(",");
 					for (String txnStatement : responseAsArray) {
-						String[] txnAsArray = txnStatement.split("\\*");
-						MiniStatement miniStatement = new MiniStatement();
-						DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyyMMdd");
-						LocalDate txnDate = LocalDate.parse(txnAsArray[0], df);
-						miniStatement.setTxnDate(txnDate);
-						miniStatement.setTxnType(txnAsArray[1]);
-						miniStatement.setAmount(Double.parseDouble(txnAsArray[2]));
-						if (txnAsArray.length > 3) {
-							miniStatement.setTxnDescription(txnAsArray[3]);
-						}
-						if (txnAsArray.length > 4) {
-							miniStatement.setTxnNarrative(txnAsArray[4]);
-						}
-						miniList.add(miniStatement);
+						txnStatement = txnStatement.substring(1);
+						String[] txnAsArray = txnStatement.split("\"	\"");
+
+						TransactionReport transactionReport = new TransactionReport();
+						transactionReport.setTransactionUniqueId(txnAsArray[0].trim());
+						LocalDate txnDate = LocalDate.parse(txnAsArray[1].trim(), df);
+						transactionReport.setTxnDate(txnDate);
+						transactionReport.setFtRef(txnAsArray[2].trim());
+						transactionReport.setDebitAccNo(txnAsArray[3].trim());
+						transactionReport.setCreditAccNo(txnAsArray[4].trim());
+						transactionReport.setCreditAccName(txnAsArray[5].trim());
+						transactionReport.setDebitBranchCode(txnAsArray[6].trim());
+						transactionReport.setCreditBranchCode(txnAsArray[7].trim());
+						transactionReport.setAmount(Double.parseDouble(txnAsArray[8].trim()));
+						transactionReport.setTxnNarrative((txnAsArray[10].replace("\"", "")).trim());
+						txnList.add(transactionReport);
 					}
-
-					miniStatementRequestSave.setNoOfTxnAvailable(miniList.size());
-
-					MiniStatementResponse miniStatementResponse = new MiniStatementResponse();
-					miniStatementResponse.setStatus(HttpStatus.OK);
-					miniStatementResponse.setMessage(ResponseStatus.TWOZ0.getText());
-					miniStatementResponse.setAccountNumber(accountNo);
-					miniStatementResponse.setNoOfTxnAvailable(miniList.size());
-					miniStatementResponse.setStatementDetails(miniList);
-					miniStatementResponse.setResponseCode(ResponseStatus.TWOZ0.getValue());
-					miniStatementResponse.setValid(true);
-
-					this.updateMiniStatement(miniStatementRequestSave, ow.writeValueAsString(miniStatementResponse));
-					return ResponseEntity.status(HttpStatus.OK).body(miniStatementResponse);
-
+					transactionReportResponse.setStatementDetails(txnList);
+					this.updateRequestLog(requestLogSave, ow.writeValueAsString(transactionReportResponse));
+					return ResponseEntity.status(HttpStatus.OK).body(transactionReportResponse);
 				}
 
 			} catch (Exception e) {
 				JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK,
 						ResponseStatus.FIVEZ0.getValue());
-				this.updateMiniStatement(miniStatementRequestSave, ow.writeValueAsString(jwtErrorResponse));
+				this.updateRequestLog(requestLogSave, ow.writeValueAsString(jwtErrorResponse));
 				return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
 			}
 		}
@@ -438,6 +431,12 @@ public class CbsEnqController {
 		miniStatementRequest.setResponseAt(new Timestamp(System.currentTimeMillis()));
 		miniStatementRequest.setHttpResponse(responseStr);
 		miniStatementRequestService.save(miniStatementRequest);
+	}
+
+	public void updateRequestLog(RequestLog requestLog, String responseStr) {
+		requestLog.setResponseAt(new Timestamp(System.currentTimeMillis()));
+		requestLog.setHttpResponse(responseStr);
+		requestLogService.save(requestLog);
 	}
 
 }
