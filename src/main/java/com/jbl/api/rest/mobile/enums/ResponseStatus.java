@@ -42,6 +42,7 @@ public enum ResponseStatus {
 	FOURZ31(431, "Maximum Total Credit Amount Per Day Exceed!"),
 	FOURZ32(432, "Account Number is Inactive!"),
 	FOURZ33(433, "Account Has Posting Restriction!"),
+	FOURZ34(434, "FT/Transaction Type Must Be a Valid One!"),
 
 	FIVEZ0(500, "Internal Server Error!"), 
 	FIVEZ3(503, "Service Unavailable!");

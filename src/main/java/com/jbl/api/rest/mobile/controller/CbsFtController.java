@@ -116,6 +116,11 @@ public class CbsFtController {
 			return errorResponsePrepare(ResponseStatus.FOURZ23.getValue());
 		}
 
+		// Input FT type must be a valid one (Like ACMA)
+		if (!ft_type.equals("ACMA")) {
+			return errorResponsePrepare(ResponseStatus.FOURZ34.getValue());
+		}
+
 		// check this transaction if already exist or not in database by transaction
 		// Unique Id, if exist and success just return result
 
@@ -185,16 +190,14 @@ public class CbsFtController {
 			return errorResponsePrepare(ResponseStatus.FOURZ31.getValue());
 		}
 
-		String ftCrDetails = purpose + "-" + ft_type;
-		ftCrDetails = (ftCrDetails.length() > 56) ? ftCrDetails.substring(0, 56) : ftCrDetails;
-		ftCrDetails = ftCrDetails.replace(",", " ");
+		purpose = (purpose.length() > 56) ? purpose.substring(0, 56) : purpose;
+		purpose = purpose.replace(",", " ");
 
 		String requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + debitBranchCode
 				+ ",,DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
-				+ ",DEBIT.AMOUNT=" + amount + ",FT.DR.DETAILS=" + transactionId + ",FT.CR.DETAILS=" + ftCrDetails
+				+ ",DEBIT.AMOUNT=" + amount + ",FT.DR.DETAILS=" + purpose + ",FT.CR.DETAILS=" + purpose
 				+ ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID=" + transactionUniqueId
-				+ ",ORDERING.BANK=JBL";
-
+				+ ",TRANSACTION.TYPE=" + ft_type + ",ORDERING.BANK=JBL";
 		MobFtInfo mobFtInfoSave = null;
 
 		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();

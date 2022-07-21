@@ -458,7 +458,7 @@ public class CbsEnqController {
 		}
 
 		String requestUri = httpServletRequest.getRequestURI();
-		String dateFrom = requestParams.get("dateFrom");
+		String dateFrom = requestParams.get("date");
 		String dateTo = requestParams.get("dateTo");
 		String transactionUniqueId = requestParams.get("transactionUniqueId");
 
