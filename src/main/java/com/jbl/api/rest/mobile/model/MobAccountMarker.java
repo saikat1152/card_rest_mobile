@@ -28,13 +28,16 @@ public class MobAccountMarker {
 	private int markerId;
 
 	@Column(name = "account_no", length = 32)
-	private String AccountNo;
+	private String accountNo;
 
 	@Column(name = "branch_code", length = 16)
 	private String branchCode;
 
 	@Column(name = "marker_type", length = 4)
 	private String markerType;
+
+	@Column(name = "status")
+	private boolean status = false;
 
 	@Column(name = "ip", length = 63)
 	private String ip;

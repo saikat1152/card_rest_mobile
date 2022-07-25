@@ -17,7 +17,7 @@ public enum ResponseStatus {
 	FOURZ6(406, "Please check authorization header value! Missing value or Mismatch format!"),
 	FOURZ7(407, "Credit A/C number mismatch or not found!"), 
 	FOURZ8(408, "Credit A/C number can't be empty!"),
-	FOURZ9(409, "Length Does Not Match! Check Unique ID, Debit & Credit Branch Code Length!"),
+	FOURZ9(409, "Length Does Not Match! Please Check All Require Field Length!"),
 	FOURZ10(410, "Debit A/C number missing or not found!"), 
 	FOURZ11(411, "Debit A/C Branch Code Not Match!"),
 	FOURZ12(412, "Account Length Does Not Match!"),

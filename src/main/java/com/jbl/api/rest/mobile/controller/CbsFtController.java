@@ -56,7 +56,6 @@ public class CbsFtController {
 		CustomValidation customValidation = new CustomValidation();
 
 		// Check request IP and validate this IP in accept list
-
 		String host = httpServletRequest.getRemoteHost();
 		String remoteAddr = httpServletRequest.getHeader("X-FORWARDED-FOR");
 		if (remoteAddr == null) {
