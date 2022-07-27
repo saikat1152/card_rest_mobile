@@ -6,4 +6,5 @@ import com.jbl.api.rest.mobile.model.MobAccountMarker;
 
 public interface MobAccountMarkerRepository extends JpaRepository<MobAccountMarker, Integer> {
 
+	MobAccountMarker findByAccountNo(String accountNo);
 }

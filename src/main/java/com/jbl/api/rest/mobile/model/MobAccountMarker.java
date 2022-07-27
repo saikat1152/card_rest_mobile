@@ -52,7 +52,7 @@ public class MobAccountMarker {
 	private String ofsResponse;
 
 	@CreationTimestamp
-	@Column(name = "request_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", updatable = false)
+	@Column(name = "request_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", updatable = true)
 	private Timestamp requestAt;
 
 	@Column(name = "response_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", updatable = true)

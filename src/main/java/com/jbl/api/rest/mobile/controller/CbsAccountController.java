@@ -18,9 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
+import com.jbl.api.rest.mobile.common.model.AccountMarkerResponse;
 import com.jbl.api.rest.mobile.common.model.JwtErrorResponse;
 import com.jbl.api.rest.mobile.custom.validation.CustomValidation;
-import com.jbl.api.rest.mobile.enums.MobFtStatus;
+import com.jbl.api.rest.mobile.enums.CBSResponseStr;
 import com.jbl.api.rest.mobile.enums.ResponseStatus;
 import com.jbl.api.rest.mobile.model.MobAccountMarker;
 import com.jbl.api.rest.mobile.service.JwtUserService;
@@ -79,43 +80,92 @@ public class CbsAccountController {
 			return errorResponsePrepare(ResponseStatus.FOURZ0.getValue(), HttpStatus.BAD_REQUEST);
 		}
 
-		mobAccountMarker.setIp(remoteAddr);
-		mobAccountMarker.setHostName(host);
-
 		String requestOFS = "JBL.MOB.ACCT.INFO,INPUT/I/PROCESS,BD001" + branchCode + "," + accountNo + ",MARKER.TYPE="
 				+ markerType + ",COMPANY.CODE=BD001" + branchCode;
-		System.out.println("requestOFS=" + requestOFS);
 
-		mobAccountMarker.setOfsRequest(requestOFS);
-		MobAccountMarker mobAccountMarkerSave = mobAccountMarkerService.save(mobAccountMarker);
+		// Check this transaction if already exist or not in database by account no
+
+		MobAccountMarker mobAccountMarkerExist = mobAccountMarkerService.findByAccountNo(accountNo);
+		if (mobAccountMarkerExist != null && mobAccountMarkerExist.isStatus()
+				&& markerType.equals(mobAccountMarkerExist.getMarkerType())) {
+			AccountMarkerResponse accountMarkerResponse = new AccountMarkerResponse(ResponseStatus.TWOZ0.getText(),
+					ResponseStatus.TWOZ0.getValue(), accountNo, markerType);
+			return ResponseEntity.status(HttpStatus.OK).body(accountMarkerResponse);
+		}
+
+		if (mobAccountMarkerExist != null) {
+			mobAccountMarkerExist.setAccountNo(accountNo);
+			mobAccountMarkerExist.setBranchCode(branchCode);
+			mobAccountMarkerExist.setMarkerType(markerType);
+			mobAccountMarkerExist.setOfsRequest(requestOFS);
+			mobAccountMarkerExist.setIp(remoteAddr);
+			mobAccountMarkerExist.setHostName(host);
+			mobAccountMarkerExist.setRequestAt(new Timestamp(System.currentTimeMillis()));
+		} else {
+			mobAccountMarker.setOfsRequest(requestOFS);
+			mobAccountMarker.setIp(remoteAddr);
+			mobAccountMarker.setHostName(host);
+			MobAccountMarker mobAccountMarkerSave = mobAccountMarkerService.save(mobAccountMarker);
+			mobAccountMarkerExist = mobAccountMarkerSave;
+		}
 
 		TccUtility tccUtility = new TccUtility();
 		String responseData = tccUtility.sendRequest(requestOFS);
-		mobAccountMarkerSave.setOfsResponse(responseData);
-
-		System.out.println("responseData=" + responseData);
+		mobAccountMarkerExist.setOfsResponse(responseData);
 
 		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
-		if (customValidation.isBlankString(responseData) || responseData.length() <= 0) {
-
-			return errorResponsePrepare(ResponseStatus.FIVEZ3.getValue(), HttpStatus.OK);
-		} else if (responseData.equals("400") || responseData.equals("401") || responseData.equals("402")
+		if (responseData.equals("400") || responseData.equals("401") || responseData.equals("402")
 				|| responseData.equals("403")) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getValue());
-			this.updateInfo(mobAccountMarkerSave, ow.writeValueAsString(jwtErrorResponse));
+			this.updateInfo(mobAccountMarkerExist, ow.writeValueAsString(jwtErrorResponse));
 			return errorResponsePrepare(ResponseStatus.FIVEZ3.getValue(), HttpStatus.OK);
 		} else {
 
-			
-		}
+			try {
+				String[] spiltData = responseData.split(",");
+				String[] firstPart = spiltData[0].split("/");
+				String statusFlag = firstPart[2];
 
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(mobAccountMarker.getAccountNo());
+				if (statusFlag.equals("1") || responseData.contains(CBSResponseStr.liveRecordNotChanged.getText())) {
+					if (markerType.equals("Y")) {
+						mobAccountMarkerExist.setStatus(true);
+					} else {
+						mobAccountMarkerExist.setStatus(false);
+					}
+					AccountMarkerResponse accountMarkerResponse = new AccountMarkerResponse(
+							ResponseStatus.TWOZ0.getText(), ResponseStatus.TWOZ0.getValue(), accountNo, markerType);
+					this.updateInfo(mobAccountMarkerExist, ow.writeValueAsString(accountMarkerResponse));
+					return ResponseEntity.status(HttpStatus.OK).body(accountMarkerResponse);
+				} else {
+					mobAccountMarkerExist.setStatus(false);
+					JwtErrorResponse jwtErrorResponse = null;
+					if (responseData.contains(CBSResponseStr.customAccountCoCodeInvalid.getText())) {
+						jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FOURZ11.getValue());
+						this.updateInfo(mobAccountMarkerExist, ow.writeValueAsString(jwtErrorResponse));
+						return errorResponsePrepare(ResponseStatus.FOURZ11.getValue(), HttpStatus.OK);
+					} else {
+						jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.TWOZ1.getValue());
+						this.updateInfo(mobAccountMarkerExist, ow.writeValueAsString(jwtErrorResponse));
+						return errorResponsePrepare(ResponseStatus.TWOZ1.getValue(), HttpStatus.OK);
+					}
+				}
+			} catch (Exception e) {
+				JwtErrorResponse jwtErrorResponse = null;
+				if (responseData.contains(CBSResponseStr.cbsCredentialIssue.getText())) {
+					jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getValue());
+				} else {
+					jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ0.getValue());
+				}
+				this.updateInfo(mobAccountMarkerExist, ow.writeValueAsString(jwtErrorResponse));
+				return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
+			}
+		}
 	}
 
 	public ResponseEntity<?> errorResponsePrepare(int value, HttpStatus httpStatus) {
 		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(httpStatus, value);
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+		return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
 	}
 
 	public void updateInfo(MobAccountMarker mobAccountMarker, String responseStr) {

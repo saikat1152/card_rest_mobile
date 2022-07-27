@@ -18,7 +18,8 @@ public enum CBSResponseStr {
 	enqAccountNotFound("No records were found that matched the selection criteria"),
 	customAccountCoCodeInvalid("CUSTOM.ACCOUNT.CO.CODE.INVALID"),
 	customAccountCurrencyInvalid("CUSTOM.ACCOUNT.CURRENCY.INVALID"),
-	customAccountMarkerInvalid("CUSTOM.ACCOUNT.MARKER.INVALID");
+	customAccountMarkerInvalid("CUSTOM.ACCOUNT.MARKER.INVALID"),
+	liveRecordNotChanged("EB-LIVE.RECORD.NOT.CHANGED");
 
 	private final String text;
 

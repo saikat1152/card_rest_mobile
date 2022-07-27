@@ -18,4 +18,8 @@ public class MobAccountMarkerService {
 	public MobAccountMarker save(MobAccountMarker entity) {
 		return mobAccountMarkerRepository.save(entity);
 	}
+
+	public MobAccountMarker findByAccountNo(String accountNo) {
+		return mobAccountMarkerRepository.findByAccountNo(accountNo);
+	}
 }
