@@ -117,8 +117,8 @@ public class CbsEnqController {
 				.save(accountInfoRequestMobile);
 
 		String responseData = tccUtility.sendRequest(requestOFS);
-
 		accountInfoRequestMobileSave.setOfsResponse(responseData);
+		System.out.println(responseData);
 
 		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
@@ -143,6 +143,28 @@ public class CbsEnqController {
 					accountInfo.setCoName(requiredData[8].replace("\"", ""));
 					accountInfo.setAccountCategoryCode(requiredData[9]);
 					accountInfo.setAccountCategoryDescription(requiredData[10]);
+					accountInfo.setMobileNo(requiredData[11]);
+					accountInfo.setFatherName(requiredData[14]);
+					accountInfo.setMotherName(requiredData[15]);
+
+					if (!customValidation.isBlankString(requiredData[16])) {
+						DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyyMMdd");
+						LocalDate dateOfBirth = LocalDate.parse(requiredData[16], df);
+						accountInfo.setDateOfBirth(dateOfBirth);
+					}
+
+					if (!customValidation.isBlankString(requiredData[17])) {
+						if (requiredData[17].equals("Y")) {
+							accountInfo.setSMSAlertActive(true);
+						} else {
+							accountInfo.setSMSAlertActive(false);
+						}
+					} else {
+						accountInfo.setSMSAlertActive(false);
+					}
+
+					accountInfo.setPresentAddress(requiredData[18]);
+					accountInfo.setPermanenetAddress(requiredData[19]);
 					accountInfo.setValid(true);
 					accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
 					accountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());

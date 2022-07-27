@@ -16,7 +16,9 @@ public enum CBSResponseStr {
 	customCreditAccountCategoryInvalid("CUSTOM.INVALID.CATEGORY.CREDIT.ACCOUNT"),
 	cbsCredentialIssue("SECURITY VIOLATION DURING SIGN ON PROCESS"),
 	enqAccountNotFound("No records were found that matched the selection criteria"),
-	customAccountCoCodeInvalid("CUSTOM.ACCOUNT.CO.CODE.INVALID");
+	customAccountCoCodeInvalid("CUSTOM.ACCOUNT.CO.CODE.INVALID"),
+	customAccountCurrencyInvalid("CUSTOM.ACCOUNT.CURRENCY.INVALID"),
+	customAccountMarkerInvalid("CUSTOM.ACCOUNT.MARKER.INVALID");
 
 	private final String text;
 
