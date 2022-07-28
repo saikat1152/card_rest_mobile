@@ -62,6 +62,10 @@ public class CbsAccountController {
 		String branchCode = mobAccountMarker.getBranchCode();
 		String markerType = mobAccountMarker.getMarkerType();
 
+		if (customValidation.isBlankString(markerType)) {
+			markerType = "Y";
+		}
+
 		// Mandatory field can't be empty or null
 		if (customValidation.isBlankString(accountNo) || customValidation.isBlankString(branchCode)
 				|| customValidation.isBlankString(markerType)) {
@@ -87,7 +91,7 @@ public class CbsAccountController {
 
 		MobAccountMarker mobAccountMarkerExist = mobAccountMarkerService.findByAccountNo(accountNo);
 		if (mobAccountMarkerExist != null && mobAccountMarkerExist.isStatus()
-				&& markerType.equals(mobAccountMarkerExist.getMarkerType())) {
+				&& markerType.equals(mobAccountMarkerExist.getMarkerType()) && markerType.equals("Y")) {
 			AccountMarkerResponse accountMarkerResponse = new AccountMarkerResponse(ResponseStatus.TWOZ0.getText(),
 					ResponseStatus.TWOZ0.getValue(), accountNo, markerType);
 			return ResponseEntity.status(HttpStatus.OK).body(accountMarkerResponse);

@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.jbl.api.rest.mobile.common.model.AccountInfoApp;
+import com.jbl.api.rest.mobile.common.model.AccountInfoDetailsApp;
 import com.jbl.api.rest.mobile.common.model.AccountInfoNotFound;
 import com.jbl.api.rest.mobile.common.model.JwtErrorResponse;
 import com.jbl.api.rest.mobile.common.model.MiniStatement;
@@ -118,7 +119,6 @@ public class CbsEnqController {
 
 		String responseData = tccUtility.sendRequest(requestOFS);
 		accountInfoRequestMobileSave.setOfsResponse(responseData);
-		System.out.println(responseData);
 
 		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
@@ -135,7 +135,7 @@ public class CbsEnqController {
 				String statusCode = requiredData[0];
 
 				if (statusCode.equals("200")) {
-					AccountInfoApp accountInfo = new AccountInfoApp();
+					AccountInfoDetailsApp accountInfo = new AccountInfoDetailsApp();
 					accountInfo.setAccountNo(requiredData[4]);
 					accountInfo.setLeagcyAccountNo(requiredData[5]);
 					accountInfo.setAccountTitle(requiredData[6]);
