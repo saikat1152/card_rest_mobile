@@ -57,6 +57,12 @@ public class MobFtInfo {
 	@NotNull(message = "Amount is Missing")
 	@Column(name = "amount", length = 23)
 	private Double amount;
+	
+	@Column(name = "income", length = 23)
+	private Double income;
+	
+	@Column(name = "vat", length = 23)
+	private Double vat;
 
 	@Column(name = "currency", length = 5)
 	private String currency;
@@ -67,7 +73,7 @@ public class MobFtInfo {
 	@Column(name = "details", length = 100)
 	private String details;
 
-	@Column(name = "ft_type", columnDefinition = "varchar2(15 char) DEFAULT 'transfer'")
+	@Column(name = "ft_type", length = 24)
 	private String ftType;
 
 	@Column(name = "ofs_request", length = 1048)

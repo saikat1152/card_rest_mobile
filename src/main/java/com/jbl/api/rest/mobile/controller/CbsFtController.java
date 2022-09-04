@@ -194,11 +194,11 @@ public class CbsFtController {
 
 		String requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + debitBranchCode
 				+ ",,DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
-				+ ",DEBIT.AMOUNT=" + amount + ",FT.DR.DETAILS=" + purpose + ",FT.CR.DETAILS=" + purpose
+				+ ",DEBIT.AMOUNT=" + String.format("%.2f", amount) + ",FT.DR.DETAILS=" + purpose + ",FT.CR.DETAILS=" + purpose
 				+ ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID=" + transactionUniqueId
 				+ ",TRANSACTION.TYPE=" + ft_type + ",ORDERING.BANK=JBL";
+		
 		MobFtInfo mobFtInfoSave = null;
-
 		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
 		if (mobFtInfoSaveExist != null) {
