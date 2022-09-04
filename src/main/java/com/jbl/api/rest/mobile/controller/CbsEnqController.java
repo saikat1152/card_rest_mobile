@@ -144,6 +144,7 @@ public class CbsEnqController {
 					accountInfo.setAccountCategoryCode(requiredData[9]);
 					accountInfo.setAccountCategoryDescription(requiredData[10]);
 					accountInfo.setMobileNo(requiredData[11]);
+					accountInfo.setBalance(Double.parseDouble(requiredData[13]));
 					accountInfo.setFatherName(requiredData[14]);
 					accountInfo.setMotherName(requiredData[15]);
 

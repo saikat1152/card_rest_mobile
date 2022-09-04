@@ -22,6 +22,7 @@ public class AccountInfoDetailsApp {
 	private String accountTitle;
 	private String coCode;
 	private String coName;
+	private Double balance;
 	private String accountCategoryCode;
 	private String accountCategoryDescription;
 	private String mobileNo;
