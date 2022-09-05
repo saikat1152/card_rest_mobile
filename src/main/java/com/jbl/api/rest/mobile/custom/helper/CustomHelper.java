@@ -9,7 +9,7 @@ import com.jbl.api.rest.mobile.enums.ResponseStatus;
 public class CustomHelper {
 
 	public LocalDateTime getDateTimeFromOfsResponse(String ofsResponse) throws ParseException {
-		int indexOfDateTime = ofsResponse.indexOf("DATE.TIME=") + 10;
+		int indexOfDateTime = ofsResponse.indexOf("DATE.TIME:1:1=") + 14;
 		String dateStr = ofsResponse.substring(indexOfDateTime, indexOfDateTime + 10);
 		DateTimeFormatter df = DateTimeFormatter.ofPattern("yyMMddHHmm");
 		LocalDateTime outputDate = LocalDateTime.parse(dateStr, df);

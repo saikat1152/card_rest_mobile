@@ -58,11 +58,11 @@ public class MobFtInfo {
 	@Column(name = "amount", length = 23)
 	private Double amount;
 	
-	@Column(name = "income", length = 23)
-	private Double income;
+	@Column(name = "income_amount", length = 23)
+	private Double incomeAmount;
 	
-	@Column(name = "vat", length = 23)
-	private Double vat;
+	@Column(name = "vat_amount", length = 23)
+	private Double vatAmount;
 
 	@Column(name = "currency", length = 5)
 	private String currency;

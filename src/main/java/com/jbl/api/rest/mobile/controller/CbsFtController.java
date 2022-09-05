@@ -78,6 +78,8 @@ public class CbsFtController {
 		String currency = mobFtInfo.getCurrency();
 		String purpose = mobFtInfo.getPurpose();
 		String ft_type = mobFtInfo.getFtType();
+		Double incomeAmount = mobFtInfo.getIncomeAmount();
+		Double vatAmount = mobFtInfo.getVatAmount();
 
 		CustomHelper customHelper = new CustomHelper();
 
@@ -88,6 +90,13 @@ public class CbsFtController {
 				|| customValidation.isBlankDouble(amount) || customValidation.isBlankString(currency)
 				|| customValidation.isBlankString(purpose) || customValidation.isBlankString(ft_type)) {
 			return errorResponsePrepare(ResponseStatus.FOURZ18.getValue());
+		}
+
+		if (customValidation.isBlankDouble(incomeAmount)) {
+			incomeAmount = 0.00;
+		}
+		if (customValidation.isBlankDouble(vatAmount)) {
+			vatAmount = 0.00;
 		}
 
 		// Check Remittance Unique Id Length, it should be 20 character length
@@ -115,8 +124,8 @@ public class CbsFtController {
 			return errorResponsePrepare(ResponseStatus.FOURZ23.getValue());
 		}
 
-		// Input FT type must be a valid one (Like ACMA)
-		if (!ft_type.equals("ACMA")) {
+		// Input FT type must be a valid one (Like ACMA, ACMU)
+		if (!ft_type.equals("ACMA") && !ft_type.equals("ACMU")) {
 			return errorResponsePrepare(ResponseStatus.FOURZ34.getValue());
 		}
 
@@ -192,12 +201,28 @@ public class CbsFtController {
 		purpose = (purpose.length() > 56) ? purpose.substring(0, 56) : purpose;
 		purpose = purpose.replace(",", " ");
 
-		String requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + debitBranchCode
-				+ ",,DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
-				+ ",DEBIT.AMOUNT=" + String.format("%.2f", amount) + ",FT.DR.DETAILS=" + purpose + ",FT.CR.DETAILS=" + purpose
-				+ ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID=" + transactionUniqueId
-				+ ",TRANSACTION.TYPE=" + ft_type + ",ORDERING.BANK=JBL";
-		
+		String requestOFS = null;
+
+		if (ft_type.equals("ACMU")) {
+			// For ACMU, transaction will happen using credit branch to keep the income on
+			// central branch/credited branch account
+
+			requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + creditBranchCode + ",,TRANSACTION.TYPE=" + ft_type
+					+ ",DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
+					+ ",DEBIT.AMOUNT=" + String.format("%.2f", amount) + ",FT.DR.DETAILS=" + purpose + ",FT.CR.DETAILS="
+					+ purpose + ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID=" + transactionUniqueId
+					+ ",ORDERING.BANK=JBL,CHARGE.CODE:1:1=WAIVE,COMMISSION.CODE:1:1=DEBIT PLUS CHARGES,COMMISSION.TYPE:1:1=MOBINC"
+					+ ",COMMISSION.AMT:1:1=BDT" + String.format("%.2f", incomeAmount)
+					+ ",COMMISSION.CODE:2:1=DEBIT PLUS CHARGES,COMMISSION.TYPE:2:1=MOBVAT,COMMISSION.AMT:2:1=BDT"
+					+ String.format("%.2f", vatAmount);
+		} else {
+			requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + debitBranchCode + ",,TRANSACTION.TYPE=" + ft_type
+					+ ",DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
+					+ ",DEBIT.AMOUNT=" + String.format("%.2f", amount) + ",FT.DR.DETAILS=" + purpose + ",FT.CR.DETAILS="
+					+ purpose + ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID=" + transactionUniqueId
+					+ ",ORDERING.BANK=JBL,COMMISSION.CODE:1:1=WAIVE,CHARGE.CODE:1:1=WAIVE";
+		}
+
 		MobFtInfo mobFtInfoSave = null;
 		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
