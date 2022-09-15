@@ -76,7 +76,8 @@ public class CbsFtController {
 		String creditBranchCode = mobFtInfo.getCreditBranchCode();
 		Double amount = mobFtInfo.getAmount();
 		String currency = mobFtInfo.getCurrency();
-		String purpose = mobFtInfo.getPurpose();
+		String ftDrDetails = mobFtInfo.getFtDrDetails();
+		String ftCrDetails = mobFtInfo.getFtCrDetails();
 		String ft_type = mobFtInfo.getFtType();
 		Double incomeAmount = mobFtInfo.getIncomeAmount();
 		Double vatAmount = mobFtInfo.getVatAmount();
@@ -88,7 +89,8 @@ public class CbsFtController {
 				|| customValidation.isBlankString(debitAccNo) || customValidation.isBlankString(debitBranchCode)
 				|| customValidation.isBlankString(creditAccNo) || customValidation.isBlankString(creditBranchCode)
 				|| customValidation.isBlankDouble(amount) || customValidation.isBlankString(currency)
-				|| customValidation.isBlankString(purpose) || customValidation.isBlankString(ft_type)) {
+				|| customValidation.isBlankString(ftDrDetails) || customValidation.isBlankString(ftCrDetails)
+				|| customValidation.isBlankString(ft_type)) {
 			return errorResponsePrepare(ResponseStatus.FOURZ18.getValue());
 		}
 
@@ -198,8 +200,10 @@ public class CbsFtController {
 			return errorResponsePrepare(ResponseStatus.FOURZ31.getValue());
 		}
 
-		purpose = (purpose.length() > 56) ? purpose.substring(0, 56) : purpose;
-		purpose = purpose.replace(",", " ");
+		ftDrDetails = (ftDrDetails.length() > 56) ? ftDrDetails.substring(0, 55) : ftDrDetails;
+		ftDrDetails = ftDrDetails.replace(",", " ");
+		ftCrDetails = (ftCrDetails.length() > 56) ? ftCrDetails.substring(0, 55) : ftCrDetails;
+		ftCrDetails = ftCrDetails.replace(",", " ");
 
 		String requestOFS = null;
 
@@ -209,8 +213,9 @@ public class CbsFtController {
 
 			requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + creditBranchCode + ",,TRANSACTION.TYPE=" + ft_type
 					+ ",DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
-					+ ",DEBIT.AMOUNT=" + String.format("%.2f", amount) + ",FT.DR.DETAILS=" + purpose + ",FT.CR.DETAILS="
-					+ purpose + ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID=" + transactionUniqueId
+					+ ",DEBIT.AMOUNT=" + String.format("%.2f", amount) + ",FT.DR.DETAILS=" + ftDrDetails
+					+ ",FT.CR.DETAILS=" + ftCrDetails + ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID="
+					+ transactionUniqueId
 					+ ",ORDERING.BANK=JBL,CHARGE.CODE:1:1=WAIVE,COMMISSION.CODE:1:1=DEBIT PLUS CHARGES,COMMISSION.TYPE:1:1=MOBINC"
 					+ ",COMMISSION.AMT:1:1=BDT" + String.format("%.2f", incomeAmount)
 					+ ",COMMISSION.CODE:2:1=DEBIT PLUS CHARGES,COMMISSION.TYPE:2:1=MOBVAT,COMMISSION.AMT:2:1=BDT"
@@ -218,9 +223,9 @@ public class CbsFtController {
 		} else {
 			requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + debitBranchCode + ",,TRANSACTION.TYPE=" + ft_type
 					+ ",DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
-					+ ",DEBIT.AMOUNT=" + String.format("%.2f", amount) + ",FT.DR.DETAILS=" + purpose + ",FT.CR.DETAILS="
-					+ purpose + ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID=" + transactionUniqueId
-					+ ",ORDERING.BANK=JBL,COMMISSION.CODE:1:1=WAIVE,CHARGE.CODE:1:1=WAIVE";
+					+ ",DEBIT.AMOUNT=" + String.format("%.2f", amount) + ",FT.DR.DETAILS=" + ftDrDetails
+					+ ",FT.CR.DETAILS=" + ftCrDetails + ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID="
+					+ transactionUniqueId + ",ORDERING.BANK=JBL,COMMISSION.CODE:1:1=WAIVE,CHARGE.CODE:1:1=WAIVE";
 		}
 
 		MobFtInfo mobFtInfoSave = null;
@@ -240,7 +245,8 @@ public class CbsFtController {
 			mobFtInfoSave.setCreditBranchCode(creditBranchCode);
 			mobFtInfoSave.setAmount(amount);
 			mobFtInfoSave.setCurrency(currency);
-			mobFtInfoSave.setPurpose(purpose);
+			mobFtInfoSave.setFtDrDetails(ftDrDetails);
+			mobFtInfoSave.setFtCrDetails(ftCrDetails);
 			mobFtInfoSave.setFtType(ft_type);
 			mobFtInfoSave.setIp(remoteAddr);
 			mobFtInfoSave.setHostName(host);

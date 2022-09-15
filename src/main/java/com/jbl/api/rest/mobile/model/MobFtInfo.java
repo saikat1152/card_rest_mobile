@@ -57,15 +57,21 @@ public class MobFtInfo {
 	@NotNull(message = "Amount is Missing")
 	@Column(name = "amount", length = 23)
 	private Double amount;
-	
+
 	@Column(name = "income_amount", length = 23)
 	private Double incomeAmount;
-	
+
 	@Column(name = "vat_amount", length = 23)
 	private Double vatAmount;
 
 	@Column(name = "currency", length = 5)
 	private String currency;
+
+	@Column(name = "ft_dr_details", length = 100)
+	private String ftDrDetails;
+
+	@Column(name = "ft_cr_details", length = 100)
+	private String ftCrDetails;
 
 	@Column(name = "purpose", length = 35)
 	private String purpose;
