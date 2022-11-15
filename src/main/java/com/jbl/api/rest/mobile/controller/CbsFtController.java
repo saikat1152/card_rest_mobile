@@ -210,7 +210,7 @@ public class CbsFtController {
 		if (incomeAmount <= 0 && vatAmount <= 0) {
 			requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + debitBranchCode + ",,TRANSACTION.TYPE=" + ft_type
 					+ ",DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
-					+ ",DEBIT.AMOUNT=" + String.format("%.3f", amount) + ",FT.DR.DETAILS=" + ftDrDetails
+					+ ",DEBIT.AMOUNT=" + String.format("%.2f", amount) + ",FT.DR.DETAILS=" + ftDrDetails
 					+ ",FT.CR.DETAILS=" + ftCrDetails + ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID="
 					+ transactionUniqueId + ",ORDERING.BANK=JBL,COMMISSION.CODE:1:1=WAIVE,CHARGE.CODE:1:1=WAIVE";
 		} else if (incomeAmount > 0 && vatAmount > 0) {
@@ -219,13 +219,13 @@ public class CbsFtController {
 
 			requestOFS = "FUNDS.TRANSFER,JB.MOB/I/PROCESS//0,BD001" + creditBranchCode + ",,TRANSACTION.TYPE=" + ft_type
 					+ ",DEBIT.CURRENCY=BDT,DEBIT.ACCT.NO=" + debitAccNo + ",CREDIT.ACCT.NO=" + creditAccNo
-					+ ",DEBIT.AMOUNT=" + String.format("%.3f", amount) + ",FT.DR.DETAILS=" + ftDrDetails
+					+ ",DEBIT.AMOUNT=" + String.format("%.2f", amount) + ",FT.DR.DETAILS=" + ftDrDetails
 					+ ",FT.CR.DETAILS=" + ftCrDetails + ",CARD.MRK.FT=BD001" + creditBranchCode + ",AT.UNIQUE.ID="
 					+ transactionUniqueId
 					+ ",ORDERING.BANK=JBL,CHARGE.CODE:1:1=WAIVE,COMMISSION.CODE:1:1=DEBIT PLUS CHARGES,COMMISSION.TYPE:1:1=MOBINC"
-					+ ",COMMISSION.AMT:1:1=BDT" + String.format("%.3f", incomeAmount)
+					+ ",COMMISSION.AMT:1:1=BDT" + String.format("%.2f", incomeAmount)
 					+ ",COMMISSION.CODE:2:1=DEBIT PLUS CHARGES,COMMISSION.TYPE:2:1=MOBVAT,COMMISSION.AMT:2:1=BDT"
-					+ String.format("%.3f", vatAmount);
+					+ String.format("%.2f", vatAmount);
 		} else {
 			return errorResponsePrepare(ResponseStatus.FOURZ18.getValue());
 		}
