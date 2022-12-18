@@ -15,10 +15,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "request_logs")
+@Table(name = "mob_mini_statement_request")
 @Setter
 @Getter
-public class RequestLog {
+public class MobMiniStatementRequest {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,8 +28,14 @@ public class RequestLog {
 	@Column(name = "jwt_user_name", length = 64)
 	private String jwtUserName;
 
-	@Column(name = "request_uri", length = 512)
-	private String requestUri;
+	@Column(name = "account_no", length = 24)
+	private String accountNo;
+
+	@Column(name = "no_of_txn", length = 16)
+	private int noOfTxn;
+
+	@Column(name = "no_of_txn_available", length = 16)
+	private int noOfTxnAvailable;
 
 	@Column(name = "ofs_request", length = 1048)
 	private String ofsRequest;
@@ -43,16 +49,16 @@ public class RequestLog {
 	@Column(name = "hostname", length = 127)
 	private String hostName;
 
-	@Column(name = "http_request", length = 1024)
-	private String httpRequest;
-
-	@Column(name = "http_response", columnDefinition = "clob check (http_response IS JSON)")
-	private String httpResponse;
-
 	@CreationTimestamp
 	@Column(name = "request_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", updatable = false)
 	private Timestamp requestAt;
 
 	@Column(name = "response_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", updatable = true)
 	private Timestamp responseAt;
+
+	@Column(name = "http_request", length = 1024)
+	private String httpRequest;
+
+	@Column(name = "http_response", columnDefinition = "clob check (http_response IS JSON)")
+	private String httpResponse;
 }

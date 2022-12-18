@@ -4,18 +4,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.jbl.api.rest.mobile.model.MiniStatementRequest;
-import com.jbl.api.rest.mobile.repository.MiniStatementRequestRepository;
+import com.jbl.api.rest.mobile.model.MobMiniStatementRequest;
+import com.jbl.api.rest.mobile.repository.MobMiniStatementRequestRepository;
 
 @Service
 @Transactional(readOnly = true)
-public class MiniStatementRequestService {
+public class MobMiniStatementRequestService {
 
 	@Autowired
-	private MiniStatementRequestRepository miniStatementRequestRepository;
+	private MobMiniStatementRequestRepository miniStatementRequestRepository;
 
 	@Transactional(readOnly = false)
-	public MiniStatementRequest save(MiniStatementRequest entity) {
+	public MobMiniStatementRequest save(MobMiniStatementRequest entity) {
 		return miniStatementRequestRepository.save(entity);
 	}
 

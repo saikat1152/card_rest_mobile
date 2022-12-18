@@ -17,7 +17,6 @@ public class GlobalCtlrAdvice {
 
 	@ExceptionHandler(NullPointerException.class)
 	public ResponseEntity<?> globalExceptionHandler(Exception ex, WebRequest request) {
-
 		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 				ResponseStatus.FOURZ0.getValue());
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);

@@ -31,9 +31,9 @@ import com.jbl.api.rest.mobile.common.model.JwtResponse;
 import com.jbl.api.rest.mobile.config.JwtTokenUtil;
 import com.jbl.api.rest.mobile.custom.validation.CustomValidation;
 import com.jbl.api.rest.mobile.enums.ResponseStatus;
-import com.jbl.api.rest.mobile.model.ApiLog;
+import com.jbl.api.rest.mobile.model.MobApiLog;
 import com.jbl.api.rest.mobile.model.JwtUser;
-import com.jbl.api.rest.mobile.service.ApiLogService;
+import com.jbl.api.rest.mobile.service.MobApiLogService;
 import com.jbl.api.rest.mobile.service.JwtUserService;
 
 @RestController
@@ -53,7 +53,7 @@ public class JwtAuthenticationController {
 	private JwtUserService jwtUserService;
 
 	@Autowired
-	private ApiLogService apiLogService;
+	private MobApiLogService apiLogService;
 
 	@SuppressWarnings("unlikely-arg-type")
 	@RequestMapping(value = "/mobile/token", method = RequestMethod.POST)
@@ -84,7 +84,7 @@ public class JwtAuthenticationController {
 				.toUriString();
 		String host = httpServletRequest.getRemoteHost();
 
-		ApiLog apiLog = new ApiLog();
+		MobApiLog apiLog = new MobApiLog();
 		apiLog.setProtocol(protocol);
 		apiLog.setIp(remoteAddr);
 		apiLog.setUri(uri);
@@ -171,7 +171,7 @@ public class JwtAuthenticationController {
 		return ResponseEntity.status(HttpStatus.OK).body(jwtResponse);
 	}
 
-	public void updateInfo(ApiLog apiLog, String responseStr) {
+	public void updateInfo(MobApiLog apiLog, String responseStr) {
 		apiLog.setResponseAt(new Timestamp(System.currentTimeMillis()));
 		apiLog.setHttpResponse(responseStr);
 		apiLogService.save(apiLog);

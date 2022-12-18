@@ -6,35 +6,35 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.jbl.api.rest.mobile.model.AppConfiguration;
-import com.jbl.api.rest.mobile.repository.AppConfigurationRepository;
+import com.jbl.api.rest.mobile.model.MobAppConfiguration;
+import com.jbl.api.rest.mobile.repository.MobAppConfigurationRepository;
 
 @Service
 @Transactional
-public class AppConfigurationService {
+public class MobAppConfigurationService {
 
 	@Autowired
-	private AppConfigurationRepository appConfigurationRepository;
+	private MobAppConfigurationRepository appConfigurationRepository;
 
-	public List<AppConfiguration> findAll() {
+	public List<MobAppConfiguration> findAll() {
 		return appConfigurationRepository.findAll();
 	}
 
-	public AppConfiguration findOne(Integer id) {
+	public MobAppConfiguration findOne(Integer id) {
 		return appConfigurationRepository.getById(id);
 	}
 
 	@Transactional
-	public AppConfiguration save(AppConfiguration entity) {
+	public MobAppConfiguration save(MobAppConfiguration entity) {
 		return appConfigurationRepository.save(entity);
 	}
 
 	@Transactional
-	public void delete(AppConfiguration entity) {
+	public void delete(MobAppConfiguration entity) {
 		appConfigurationRepository.delete(entity);
 	}
 
-	public AppConfiguration findByModuleCode(String moduleCode) {
+	public MobAppConfiguration findByModuleCode(String moduleCode) {
 		return appConfigurationRepository.findByModuleCode(moduleCode);
 	}
 }

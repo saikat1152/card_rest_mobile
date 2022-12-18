@@ -26,8 +26,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jbl.api.rest.mobile.enums.ResponseStatus;
-import com.jbl.api.rest.mobile.model.ApiLog;
-import com.jbl.api.rest.mobile.service.ApiLogService;
+import com.jbl.api.rest.mobile.model.MobApiLog;
+import com.jbl.api.rest.mobile.service.MobApiLogService;
 
 @Component
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint, Serializable {
@@ -35,7 +35,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint, Se
 	private static final long serialVersionUID = -7858869558953243875L;
 
 	@Autowired
-	private ApiLogService apiLogService;
+	private MobApiLogService apiLogService;
 
 	@Override
 	public void commence(HttpServletRequest request, HttpServletResponse response,
@@ -74,7 +74,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint, Se
 		String uri = UriComponentsBuilder.fromHttpRequest(new ServletServerHttpRequest(request)).build().toUriString();
 		String host = request.getRemoteHost();
 
-		ApiLog apiLog = new ApiLog();
+		MobApiLog apiLog = new MobApiLog();
 		apiLog.setProtocol(protocol);
 		apiLog.setIp(remoteAddr);
 		apiLog.setUri(uri);

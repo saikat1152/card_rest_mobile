@@ -28,10 +28,10 @@ import com.jbl.api.rest.mobile.custom.validation.CustomValidation;
 import com.jbl.api.rest.mobile.enums.CBSResponseStr;
 import com.jbl.api.rest.mobile.enums.MobFtStatus;
 import com.jbl.api.rest.mobile.enums.ResponseStatus;
-import com.jbl.api.rest.mobile.model.AppConfiguration;
+import com.jbl.api.rest.mobile.model.MobAppConfiguration;
 import com.jbl.api.rest.mobile.model.MobFtInfo;
-import com.jbl.api.rest.mobile.service.AppConfigurationService;
 import com.jbl.api.rest.mobile.service.JwtUserService;
+import com.jbl.api.rest.mobile.service.MobAppConfigurationService;
 import com.jbl.api.rest.mobile.service.MobFtInfoService;
 import com.jbl.api.rest.mobile.tccUtility.TccUtility;
 
@@ -44,7 +44,7 @@ public class CbsFtController {
 	private MobFtInfoService mobFtInfoService;
 
 	@Autowired
-	private AppConfigurationService appConfigurationService;
+	private MobAppConfigurationService appConfigurationService;
 
 	@Autowired
 	private JwtUserService jwtUserService;
@@ -158,46 +158,51 @@ public class CbsFtController {
 
 		// get application configuration value
 
-		AppConfiguration appConfiguration = appConfigurationService.findByModuleCode("MOBILEAPPS");
+		MobAppConfiguration appConfiguration = appConfigurationService.findByModuleCode("MOBILEAPPS");
 
-		// check per transaction amount limit
+		if (appConfiguration != null) {
+			// check per transaction amount limit
 
-		if (appConfiguration.getMaxAmountPerTransaction() != 0
-				&& amount > appConfiguration.getMaxAmountPerTransaction()) {
-			return errorResponsePrepare(ResponseStatus.FOURZ26.getValue());
-		}
+			if (appConfiguration.getMaxAmountPerTransaction() != 0
+					&& amount > appConfiguration.getMaxAmountPerTransaction()) {
+				return errorResponsePrepare(ResponseStatus.FOURZ26.getValue());
+			}
 
-		// check maximum total number of debit transaction per day
+			// check maximum total number of debit transaction per day
 
-		String todayDate = DateTimeFormatter.ofPattern("dd-MMM-yy").format(LocalDate.now()).toUpperCase();
-		int todayDebitTransaction = mobFtInfoService.getTodayDebitTransaction(todayDate, debitAccNo);
-		if (appConfiguration.getMaxDebitTransactionPerDay() != 0
-				&& todayDebitTransaction >= appConfiguration.getMaxDebitTransactionPerDay()) {
-			return errorResponsePrepare(ResponseStatus.FOURZ28.getValue());
-		}
+			String todayDate = DateTimeFormatter.ofPattern("dd-MMM-yy").format(LocalDate.now()).toUpperCase();
+			int todayDebitTransaction = mobFtInfoService.getTodayDebitTransaction(todayDate, debitAccNo);
+			if (appConfiguration.getMaxDebitTransactionPerDay() != 0
+					&& todayDebitTransaction >= appConfiguration.getMaxDebitTransactionPerDay()) {
+				return errorResponsePrepare(ResponseStatus.FOURZ28.getValue());
+			}
 
-		// check total amount of debit transaction per day
+			// check total amount of debit transaction per day
 
-		long todayDebitTransactionAmount = mobFtInfoService.getTodayDebitTransactionAmount(todayDate, debitAccNo);
-		if (appConfiguration.getTotalTransactionDebitAmountPerDay() != 0
-				&& (todayDebitTransactionAmount + amount) > appConfiguration.getTotalTransactionDebitAmountPerDay()) {
-			return errorResponsePrepare(ResponseStatus.FOURZ29.getValue());
-		}
+			long todayDebitTransactionAmount = mobFtInfoService.getTodayDebitTransactionAmount(todayDate, debitAccNo);
+			if (appConfiguration.getTotalTransactionDebitAmountPerDay() != 0
+					&& (todayDebitTransactionAmount + amount) > appConfiguration
+							.getTotalTransactionDebitAmountPerDay()) {
+				return errorResponsePrepare(ResponseStatus.FOURZ29.getValue());
+			}
 
-		// check maximum total number of credit transaction per day
+			// check maximum total number of credit transaction per day
 
-		int todayCreditTransaction = mobFtInfoService.getTodayCreditTransaction(todayDate, creditAccNo);
-		if (appConfiguration.getMaxCreditTransactionPerDay() != 0
-				&& todayCreditTransaction >= appConfiguration.getMaxCreditTransactionPerDay()) {
-			return errorResponsePrepare(ResponseStatus.FOURZ30.getValue());
-		}
+			int todayCreditTransaction = mobFtInfoService.getTodayCreditTransaction(todayDate, creditAccNo);
+			if (appConfiguration.getMaxCreditTransactionPerDay() != 0
+					&& todayCreditTransaction >= appConfiguration.getMaxCreditTransactionPerDay()) {
+				return errorResponsePrepare(ResponseStatus.FOURZ30.getValue());
+			}
 
-		// check total amount of credit transaction per day
+			// check total amount of credit transaction per day
 
-		long todayCreditTransactionAmount = mobFtInfoService.getTodayCreditTransactionAmount(todayDate, creditAccNo);
-		if (appConfiguration.getTotalTransactionCreditAmountPerDay() != 0
-				&& (todayCreditTransactionAmount + amount) > appConfiguration.getTotalTransactionCreditAmountPerDay()) {
-			return errorResponsePrepare(ResponseStatus.FOURZ31.getValue());
+			long todayCreditTransactionAmount = mobFtInfoService.getTodayCreditTransactionAmount(todayDate,
+					creditAccNo);
+			if (appConfiguration.getTotalTransactionCreditAmountPerDay() != 0
+					&& (todayCreditTransactionAmount + amount) > appConfiguration
+							.getTotalTransactionCreditAmountPerDay()) {
+				return errorResponsePrepare(ResponseStatus.FOURZ31.getValue());
+			}
 		}
 
 		ftDrDetails = (ftDrDetails.length() > 56) ? ftDrDetails.substring(0, 55) : ftDrDetails;

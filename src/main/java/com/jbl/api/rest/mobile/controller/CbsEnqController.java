@@ -37,13 +37,13 @@ import com.jbl.api.rest.mobile.common.model.TransactionReportResponse;
 import com.jbl.api.rest.mobile.custom.validation.CustomValidation;
 import com.jbl.api.rest.mobile.enums.CBSResponseStr;
 import com.jbl.api.rest.mobile.enums.ResponseStatus;
-import com.jbl.api.rest.mobile.model.AccountInfoRequestMobile;
-import com.jbl.api.rest.mobile.model.MiniStatementRequest;
-import com.jbl.api.rest.mobile.model.RequestLog;
-import com.jbl.api.rest.mobile.service.AccountInfoRequestMobileService;
+import com.jbl.api.rest.mobile.model.MobAccountInfoRequest;
+import com.jbl.api.rest.mobile.model.MobMiniStatementRequest;
+import com.jbl.api.rest.mobile.model.MobRequestLog;
+import com.jbl.api.rest.mobile.service.MobAccountInfoRequestService;
 import com.jbl.api.rest.mobile.service.JwtUserService;
-import com.jbl.api.rest.mobile.service.MiniStatementRequestService;
-import com.jbl.api.rest.mobile.service.RequestLogService;
+import com.jbl.api.rest.mobile.service.MobMiniStatementRequestService;
+import com.jbl.api.rest.mobile.service.MobRequestLogService;
 import com.jbl.api.rest.mobile.tccUtility.TccUtility;
 
 @RestController
@@ -52,16 +52,16 @@ import com.jbl.api.rest.mobile.tccUtility.TccUtility;
 public class CbsEnqController {
 
 	@Autowired
-	private AccountInfoRequestMobileService accountInfoRequestMobileService;
+	private MobAccountInfoRequestService accountInfoRequestMobileService;
 
 	@Autowired
 	private JwtUserService jwtUserService;
 
 	@Autowired
-	private MiniStatementRequestService miniStatementRequestService;
+	private MobMiniStatementRequestService miniStatementRequestService;
 
 	@Autowired
-	private RequestLogService requestLogService;
+	private MobRequestLogService requestLogService;
 
 	@RequestMapping(value = "/accountinfo", method = RequestMethod.GET)
 	public ResponseEntity<?> getAccountInfo(@Valid @NotBlank @RequestParam Map<String, String> requestParams,
@@ -104,7 +104,7 @@ public class CbsEnqController {
 
 		// save log and request data into account info request table
 
-		AccountInfoRequestMobile accountInfoRequestMobile = new AccountInfoRequestMobile();
+		MobAccountInfoRequest accountInfoRequestMobile = new MobAccountInfoRequest();
 		accountInfoRequestMobile.setJwtUserName(userName);
 		accountInfoRequestMobile.setIp(remoteAddr);
 		accountInfoRequestMobile.setHostName(host);
@@ -114,7 +114,7 @@ public class CbsEnqController {
 		accountInfoRequestMobile.setHttpRequest(requestParams.toString());
 
 		accountInfoRequestMobile.setRequestAt(new Timestamp(System.currentTimeMillis()));
-		AccountInfoRequestMobile accountInfoRequestMobileSave = accountInfoRequestMobileService
+		MobAccountInfoRequest accountInfoRequestMobileSave = accountInfoRequestMobileService
 				.save(accountInfoRequestMobile);
 
 		String responseData = tccUtility.sendRequest(requestOFS);
@@ -254,7 +254,7 @@ public class CbsEnqController {
 
 		// save log and request data into account info request table
 
-		AccountInfoRequestMobile accountInfoRequestMobile = new AccountInfoRequestMobile();
+		MobAccountInfoRequest accountInfoRequestMobile = new MobAccountInfoRequest();
 		accountInfoRequestMobile.setJwtUserName(authentication.getName());
 		accountInfoRequestMobile.setIp(remoteAddr);
 		accountInfoRequestMobile.setHostName(host);
@@ -266,7 +266,7 @@ public class CbsEnqController {
 		accountInfoRequestMobile.setHttpRequest(requestParams.toString());
 
 		accountInfoRequestMobile.setRequestAt(new Timestamp(System.currentTimeMillis()));
-		AccountInfoRequestMobile accountInfoRequestMobileSave = accountInfoRequestMobileService
+		MobAccountInfoRequest accountInfoRequestMobileSave = accountInfoRequestMobileService
 				.save(accountInfoRequestMobile);
 
 		String responseData = tccUtility.sendRequest(requestOFS);
@@ -380,7 +380,7 @@ public class CbsEnqController {
 
 		// save log and request data into account info request table
 
-		MiniStatementRequest miniStatementRequest = new MiniStatementRequest();
+		MobMiniStatementRequest miniStatementRequest = new MobMiniStatementRequest();
 		miniStatementRequest.setJwtUserName(userName);
 		miniStatementRequest.setAccountNo(accountNo);
 		miniStatementRequest.setNoOfTxn(noOfTxn);
@@ -390,7 +390,7 @@ public class CbsEnqController {
 		miniStatementRequest.setHttpRequest(requestParams.toString());
 		miniStatementRequest.setRequestAt(new Timestamp(System.currentTimeMillis()));
 
-		MiniStatementRequest miniStatementRequestSave = miniStatementRequestService.save(miniStatementRequest);
+		MobMiniStatementRequest miniStatementRequestSave = miniStatementRequestService.save(miniStatementRequest);
 		String responseData = tccUtility.sendRequest(requestOFS);
 
 		miniStatementRequestSave.setOfsResponse(responseData);
@@ -505,7 +505,7 @@ public class CbsEnqController {
 				: requestOFS;
 
 		// save log and request data into request log table
-		RequestLog requestLog = new RequestLog();
+		MobRequestLog requestLog = new MobRequestLog();
 		requestLog.setJwtUserName(userName);
 		requestLog.setOfsRequest(requestOFS);
 		requestLog.setIp(remoteAddr);
@@ -513,7 +513,7 @@ public class CbsEnqController {
 		requestLog.setHttpRequest(requestParams.toString());
 		requestLog.setRequestUri(requestUri);
 
-		RequestLog requestLogSave = requestLogService.save(requestLog);
+		MobRequestLog requestLogSave = requestLogService.save(requestLog);
 		String responseData = tccUtility.sendRequest(requestOFS);
 
 		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
@@ -574,19 +574,19 @@ public class CbsEnqController {
 		}
 	}
 
-	public void updateAccountInfo(AccountInfoRequestMobile accountInfoRequestMobileSave, String responseStr) {
+	public void updateAccountInfo(MobAccountInfoRequest accountInfoRequestMobileSave, String responseStr) {
 		accountInfoRequestMobileSave.setResponseAt(new Timestamp(System.currentTimeMillis()));
 		accountInfoRequestMobileSave.setHttpResponse(responseStr);
 		accountInfoRequestMobileService.save(accountInfoRequestMobileSave);
 	}
 
-	public void updateMiniStatement(MiniStatementRequest miniStatementRequest, String responseStr) {
+	public void updateMiniStatement(MobMiniStatementRequest miniStatementRequest, String responseStr) {
 		miniStatementRequest.setResponseAt(new Timestamp(System.currentTimeMillis()));
 		miniStatementRequest.setHttpResponse(responseStr);
 		miniStatementRequestService.save(miniStatementRequest);
 	}
 
-	public void updateRequestLog(RequestLog requestLog, String responseStr) {
+	public void updateRequestLog(MobRequestLog requestLog, String responseStr) {
 		requestLog.setResponseAt(new Timestamp(System.currentTimeMillis()));
 		requestLog.setHttpResponse(responseStr);
 		requestLogService.save(requestLog);

@@ -3,9 +3,9 @@ package com.jbl.api.rest.mobile.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.jbl.api.rest.mobile.model.ApiLog;
+import com.jbl.api.rest.mobile.model.MobApiLog;
 
 @Repository
-public interface ApiLogRepository extends JpaRepository<ApiLog, Integer> {
+public interface MobApiLogRepository extends JpaRepository<MobApiLog, Integer> {
 
 }

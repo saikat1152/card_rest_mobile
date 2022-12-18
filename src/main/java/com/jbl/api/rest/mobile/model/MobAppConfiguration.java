@@ -13,11 +13,11 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "app_configuration")
+@Table(name = "mob_app_configuration")
 @Audited
 @Setter
 @Getter
-public class AppConfiguration {
+public class MobAppConfiguration {
 
 	private static final long serialVersionUID = 1L;
 

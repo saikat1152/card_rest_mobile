@@ -4,18 +4,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.jbl.api.rest.mobile.model.RequestLog;
-import com.jbl.api.rest.mobile.repository.RequestLogRepository;
+import com.jbl.api.rest.mobile.model.MobRequestLog;
+import com.jbl.api.rest.mobile.repository.MobRequestLogRepository;
 
 @Service
 @Transactional(readOnly = true)
-public class RequestLogService {
+public class MobRequestLogService {
 
 	@Autowired
-	private RequestLogRepository requestLogRepository;
+	private MobRequestLogRepository requestLogRepository;
 
 	@Transactional(readOnly = false)
-	public RequestLog save(RequestLog entity) {
+	public MobRequestLog save(MobRequestLog entity) {
 		return requestLogRepository.save(entity);
 	}
 }

@@ -15,10 +15,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "mini_statement_request")
+@Table(name = "mob_account_info_request")
 @Setter
 @Getter
-public class MiniStatementRequest {
+public class MobAccountInfoRequest {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,11 +31,14 @@ public class MiniStatementRequest {
 	@Column(name = "account_no", length = 24)
 	private String accountNo;
 
-	@Column(name = "no_of_txn", length = 16)
-	private int noOfTxn;
+	@Column(name = "mobile", length = 24)
+	private String mobile;
 
-	@Column(name = "no_of_txn_available", length = 16)
-	private int noOfTxnAvailable;
+	@Column(name = "nid", length = 24)
+	private String nid;
+
+	@Column(name = "status")
+	private boolean status;
 
 	@Column(name = "ofs_request", length = 1048)
 	private String ofsRequest;

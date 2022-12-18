@@ -15,10 +15,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "apilogs")
+@Table(name = "mob_apilogs")
 @Setter
 @Getter
-public class ApiLog {
+public class MobApiLog {
 
 	private static final long serialVersionUID = 1L;
 
@@ -39,10 +39,10 @@ public class ApiLog {
 	@Column(name = "hostname", length = 127)
 	private String hostName;
 
-	@Column(name = "http_request", columnDefinition = "JSON")
+	@Column(name = "http_request", columnDefinition = "clob check (http_request IS JSON)")
 	private String httpRequest;
 
-	@Column(name = "http_response", columnDefinition = "JSON")
+	@Column(name = "http_response", columnDefinition = "clob check (http_response IS JSON)")
 	private String httpResponse;
 
 	@CreationTimestamp
