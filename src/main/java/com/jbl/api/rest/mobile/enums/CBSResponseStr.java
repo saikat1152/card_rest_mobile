@@ -19,7 +19,8 @@ public enum CBSResponseStr {
 	customAccountCoCodeInvalid("CUSTOM.ACCOUNT.CO.CODE.INVALID"),
 	customAccountCurrencyInvalid("CUSTOM.ACCOUNT.CURRENCY.INVALID"),
 	customAccountMarkerInvalid("CUSTOM.ACCOUNT.MARKER.INVALID"),
-	liveRecordNotChanged("EB-LIVE.RECORD.NOT.CHANGED");
+	liveRecordNotChanged("EB-LIVE.RECORD.NOT.CHANGED"),
+	customSameAccount("CUSTOM.SAME.ACCOUNT");
 
 	private final String text;
 

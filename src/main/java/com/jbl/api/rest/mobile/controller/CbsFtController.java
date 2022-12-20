@@ -131,6 +131,11 @@ public class CbsFtController {
 			return errorResponsePrepare(ResponseStatus.FOURZ34.getValue());
 		}
 
+		// Check Debit & credit account same or not
+		if (debitAccNo.equals(creditAccNo)) {
+			return errorResponsePrepare(ResponseStatus.FOURZ35.getValue());
+		}
+
 		// check this transaction if already exist or not in database by transaction
 		// Unique Id, if exist and success just return result
 
@@ -361,6 +366,10 @@ public class CbsFtController {
 							|| responseData.contains(CBSResponseStr.lockedAmountBalance.getText())) {
 						ftResponse.setMessage(ResponseStatus.FOURZ14.getText());
 						ftResponse.setResponseCode(ResponseStatus.FOURZ14.getValue());
+						mobFtInfoSave.setStatus(MobFtStatus.FAILED.getValue());
+					} else if (responseData.contains(CBSResponseStr.customSameAccount.getText())) {
+						ftResponse.setMessage(ResponseStatus.FOURZ35.getText());
+						ftResponse.setResponseCode(ResponseStatus.FOURZ35.getValue());
 						mobFtInfoSave.setStatus(MobFtStatus.FAILED.getValue());
 					} else {
 						mobFtInfoSave.setStatus(MobFtStatus.FAILED.getValue());
