@@ -297,6 +297,17 @@ public class CbsEnqController {
 					accountInfo.setAccountCategoryCode(requiredData[9]);
 					accountInfo.setAccountCategoryDescription(requiredData[10]);
 					accountInfo.setBalance(Double.parseDouble(requiredData[13]));
+					
+					if (!customValidation.isBlankString(requiredData[17])) {
+						if (requiredData[17].equals("Y")) {
+							accountInfo.setSMSAlertActive(true);
+						} else {
+							accountInfo.setSMSAlertActive(false);
+						}
+					} else {
+						accountInfo.setSMSAlertActive(false);
+					}
+					
 					accountInfo.setValid(true);
 					accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
 					accountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());
