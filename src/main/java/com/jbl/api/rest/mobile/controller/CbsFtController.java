@@ -127,7 +127,7 @@ public class CbsFtController {
 		}
 
 		// Input FT type must be a valid one (Like ACMA, ACMU)
-		if (!ft_type.equals("ACMA") && !ft_type.equals("ACMU")) {
+		if (!ft_type.equals("ACMA")) {
 			return errorResponsePrepare(ResponseStatus.FOURZ34.getValue());
 		}
 
