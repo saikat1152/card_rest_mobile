@@ -40,8 +40,8 @@ import com.jbl.api.rest.mobile.enums.ResponseStatus;
 import com.jbl.api.rest.mobile.model.MobAccountInfoRequest;
 import com.jbl.api.rest.mobile.model.MobMiniStatementRequest;
 import com.jbl.api.rest.mobile.model.MobRequestLog;
-import com.jbl.api.rest.mobile.service.MobAccountInfoRequestService;
 import com.jbl.api.rest.mobile.service.JwtUserService;
+import com.jbl.api.rest.mobile.service.MobAccountInfoRequestService;
 import com.jbl.api.rest.mobile.service.MobMiniStatementRequestService;
 import com.jbl.api.rest.mobile.service.MobRequestLogService;
 import com.jbl.api.rest.mobile.tccUtility.TccUtility;
@@ -144,7 +144,9 @@ public class CbsEnqController {
 					accountInfo.setAccountCategoryCode(requiredData[9]);
 					accountInfo.setAccountCategoryDescription(requiredData[10]);
 					accountInfo.setMobileNo(requiredData[11]);
-					accountInfo.setBalance(Double.parseDouble(requiredData[13]));
+					if (!customValidation.isBlankString(requiredData[13])) {
+						accountInfo.setBalance(Double.parseDouble(requiredData[13]));
+					}
 					accountInfo.setFatherName(requiredData[14]);
 					accountInfo.setMotherName(requiredData[15]);
 
@@ -190,6 +192,7 @@ public class CbsEnqController {
 				}
 
 			} catch (Exception e) {
+				System.out.println(e);
 				AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(ResponseStatus.FIVEZ0.getText(),
 						ResponseStatus.FIVEZ0.getValue(), false);
 				this.updateAccountInfo(accountInfoRequestMobileSave, ow.writeValueAsString(accountInfoNotFound));
@@ -297,7 +300,7 @@ public class CbsEnqController {
 					accountInfo.setAccountCategoryCode(requiredData[9]);
 					accountInfo.setAccountCategoryDescription(requiredData[10]);
 					accountInfo.setBalance(Double.parseDouble(requiredData[13]));
-					
+
 					if (!customValidation.isBlankString(requiredData[17])) {
 						if (requiredData[17].equals("Y")) {
 							accountInfo.setSMSAlertActive(true);
@@ -307,7 +310,7 @@ public class CbsEnqController {
 					} else {
 						accountInfo.setSMSAlertActive(false);
 					}
-					
+
 					accountInfo.setValid(true);
 					accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
 					accountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());
