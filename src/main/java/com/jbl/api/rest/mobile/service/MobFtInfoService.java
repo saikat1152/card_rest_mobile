@@ -34,8 +34,8 @@ public class MobFtInfoService {
 		return mobFtInfoRepository.findTodayDebitTransactionAmount(todayDate, debitAccNo);
 	}
 	
-	public int getTodayCreditTransaction(String todayDate, String creditAccNo) {
-		return mobFtInfoRepository.findTodayCreditTransaction(todayDate, creditAccNo);
+	public int getTodayCreditTransaction(String todayDate, String debitAccNo, String creditAccNo) {
+		return mobFtInfoRepository.findTodayCreditTransaction(todayDate, debitAccNo, creditAccNo);
 	}
 
 	public long getTodayCreditTransactionAmount(String todayDate, String creditAccNo) {

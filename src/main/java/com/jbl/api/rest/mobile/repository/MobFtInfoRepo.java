@@ -17,8 +17,8 @@ public interface MobFtInfoRepo extends JpaRepository<MobFtInfo, Integer> {
 	@Query(value = "SELECT Coalesce(SUM(amount),0) FROM mob_ft_info WHERE credited_date LIKE ?1% AND debit_account = ?2 AND status = 2", nativeQuery = true)
 	long findTodayDebitTransactionAmount(String todayDate, String debitAccNo);
 
-	@Query(value = "SELECT COUNT(*) FROM mob_ft_info WHERE credited_date LIKE ?1% AND credit_account = ?2 AND status = 2", nativeQuery = true)
-	int findTodayCreditTransaction(String todayDate, String creditAccNo);
+	@Query(value = "SELECT COUNT(*) FROM mob_ft_info WHERE credited_date LIKE ?1% AND debit_account = ?2 AND credit_account = ?3 AND status = 2", nativeQuery = true)
+	int findTodayCreditTransaction(String todayDate, String debitAccNo, String creditAccNo);
 
 	@Query(value = "SELECT Coalesce(SUM(amount),0) FROM mob_ft_info WHERE credited_date LIKE ?1% AND credit_account = ?2 AND status = 2", nativeQuery = true)
 	long findTodayCreditTransactionAmount(String todayDate, String creditAccNo);

@@ -193,7 +193,7 @@ public class CbsFtController {
 
 			// check maximum total number of credit transaction per day
 
-			int todayCreditTransaction = mobFtInfoService.getTodayCreditTransaction(todayDate, creditAccNo);
+			int todayCreditTransaction = mobFtInfoService.getTodayCreditTransaction(todayDate, debitAccNo, creditAccNo);
 			if (appConfiguration.getMaxCreditTransactionPerDay() != 0
 					&& todayCreditTransaction >= appConfiguration.getMaxCreditTransactionPerDay()) {
 				return errorResponsePrepare(ResponseStatus.FOURZ30.getValue());
