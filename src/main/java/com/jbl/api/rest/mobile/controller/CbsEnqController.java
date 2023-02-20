@@ -428,10 +428,10 @@ public class CbsEnqController {
 					List<MiniStatement> miniList = new ArrayList<>();
 
 					String responseDataTrim = responseData.substring(2);
-					String spiltData = responseDataTrim.replace("\"", "");
-					String[] responseAsArray = spiltData.split(",");
+					String[] responseAsArray = responseDataTrim.split("\",");
 
 					for (String txnStatement : responseAsArray) {
+						txnStatement = txnStatement.replace("\"", "");
 						String[] txnAsArray = txnStatement.split("\\*");
 						MiniStatement miniStatement = new MiniStatement();
 						DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyyMMdd");
@@ -461,9 +461,7 @@ public class CbsEnqController {
 
 					this.updateMiniStatement(miniStatementRequestSave, ow.writeValueAsString(miniStatementResponse));
 					return ResponseEntity.status(HttpStatus.OK).body(miniStatementResponse);
-
 				}
-
 			} catch (Exception e) {
 				JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK,
 						ResponseStatus.FIVEZ0.getValue());
