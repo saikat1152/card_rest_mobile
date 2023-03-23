@@ -550,7 +550,7 @@ public class CbsEnqController {
 					DateTimeFormatter df = new DateTimeFormatterBuilder().parseCaseInsensitive()
 							.appendPattern("dd MMM yyyy").toFormatter();
 
-					String responseDataTrim = responseData.substring(responseData.indexOf("Narrative::Narrative,") + 22,
+					String responseDataTrim = responseData.substring(responseData.indexOf("Narrative::Narrative,") + 21,
 							responseData.length());
 					String[] responseAsArray = responseDataTrim.split(",");
 					for (String txnStatement : responseAsArray) {
