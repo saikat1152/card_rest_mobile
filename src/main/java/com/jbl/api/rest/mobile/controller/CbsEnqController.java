@@ -192,7 +192,6 @@ public class CbsEnqController {
 				}
 
 			} catch (Exception e) {
-				System.out.println(e);
 				AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(ResponseStatus.FIVEZ0.getText(),
 						ResponseStatus.FIVEZ0.getValue(), false);
 				this.updateAccountInfo(accountInfoRequestMobileSave, ow.writeValueAsString(accountInfoNotFound));
@@ -299,7 +298,10 @@ public class CbsEnqController {
 					accountInfo.setCoName(requiredData[8].replace("\"", ""));
 					accountInfo.setAccountCategoryCode(requiredData[9]);
 					accountInfo.setAccountCategoryDescription(requiredData[10]);
-					accountInfo.setBalance(Double.parseDouble(requiredData[13]));
+
+					if (!customValidation.isBlankString(requiredData[13])) {
+						accountInfo.setBalance(Double.parseDouble(requiredData[13]));
+					}
 
 					if (!customValidation.isBlankString(requiredData[17])) {
 						if (requiredData[17].equals("Y")) {
