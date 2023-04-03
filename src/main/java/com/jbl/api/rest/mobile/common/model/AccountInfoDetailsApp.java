@@ -31,6 +31,9 @@ public class AccountInfoDetailsApp {
 	private boolean isSMSAlertActive;
 	private String presentAddress;
 	private String permanenetAddress;
+	private String nationalIdIdDoc;
+	private String nationalIdAssociate;
+	private String accountMarker;
 
 	@JsonSerialize(using = LocalDateSerializer.class)
 	@JsonDeserialize(using = LocalDateDeserializer.class)

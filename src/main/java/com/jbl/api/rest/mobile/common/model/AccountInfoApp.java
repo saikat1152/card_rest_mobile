@@ -15,7 +15,7 @@ public class AccountInfoApp {
 	private String accountTitle;
 	private String coCode;
 	private String coName;
-	private Double balance;
+	private Double balance = 0.00;
 	private String accountCategoryCode;
 	private String accountCategoryDescription;
 	private boolean isSMSAlertActive;

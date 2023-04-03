@@ -144,6 +144,7 @@ public class CbsEnqController {
 					accountInfo.setAccountCategoryCode(requiredData[9]);
 					accountInfo.setAccountCategoryDescription(requiredData[10]);
 					accountInfo.setMobileNo(requiredData[11]);
+					accountInfo.setNationalIdIdDoc(requiredData[12]);
 					if (!customValidation.isBlankString(requiredData[13])) {
 						accountInfo.setBalance(Double.parseDouble(requiredData[13]));
 					}
@@ -168,6 +169,9 @@ public class CbsEnqController {
 
 					accountInfo.setPresentAddress(requiredData[18]);
 					accountInfo.setPermanenetAddress(requiredData[19]);
+					accountInfo.setNationalIdAssociate(requiredData[20]);
+					accountInfo.setAccountMarker(requiredData[21]);
+					
 					accountInfo.setValid(true);
 					accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
 					accountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());
