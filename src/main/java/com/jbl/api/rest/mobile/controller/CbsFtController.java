@@ -4,6 +4,8 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -127,7 +129,8 @@ public class CbsFtController {
 		}
 
 		// Input FT type must be a valid one (Like ACMA, ACMU)
-		if (!ft_type.equals("ACMA")) {
+		List<String> ftTypes = Arrays.asList("ACMA", "ACMU", "ACQR", "ACMF");
+		if (!ftTypes.contains(ft_type)) {
 			return errorResponsePrepare(ResponseStatus.FOURZ34.getValue());
 		}
 
