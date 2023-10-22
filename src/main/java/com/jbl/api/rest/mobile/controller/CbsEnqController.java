@@ -515,11 +515,11 @@ public class CbsEnqController {
 		valueDate = valueDate.trim();
 
 		TccUtility tccUtility = new TccUtility();
-		String requestOFS = "ENQUIRY.SELECT,,,E.JBL.API.MOB.TRN.LIST";
+		String requestOFS = " .SELECT,,,E.JBL.API.MOB.TRN.LIST";
 		requestOFS = !customValidation.isBlankString(valueDate) ? (requestOFS + ",VALUE.DATE:EQ=" + valueDate)
 				: requestOFS;
 		requestOFS = !customValidation.isBlankString(transactionUniqueId)
-				? (requestOFS + ",@ID:EQ=" + transactionUniqueId)
+				? (requestOFS + ",UNID:EQ=" + transactionUniqueId)
 				: requestOFS;
 
 		// save log and request data into request log table
