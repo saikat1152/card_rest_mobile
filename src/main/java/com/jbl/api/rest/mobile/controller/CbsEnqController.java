@@ -515,7 +515,7 @@ public class CbsEnqController {
 		valueDate = valueDate.trim();
 
 		TccUtility tccUtility = new TccUtility();
-		String requestOFS = " .SELECT,,,E.JBL.API.MOB.TRN.LIST";
+		String requestOFS = "ENQUIRY.SELECT,,,E.JBL.API.MOB.TRN.LIST";
 		requestOFS = !customValidation.isBlankString(valueDate) ? (requestOFS + ",VALUE.DATE:EQ=" + valueDate)
 				: requestOFS;
 		requestOFS = !customValidation.isBlankString(transactionUniqueId)
