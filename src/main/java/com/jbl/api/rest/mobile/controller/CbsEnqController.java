@@ -171,7 +171,7 @@ public class CbsEnqController {
 					accountInfo.setPermanenetAddress(requiredData[19]);
 					accountInfo.setNationalIdAssociate(requiredData[20]);
 					accountInfo.setAccountMarker(requiredData[21]);
-					
+
 					accountInfo.setValid(true);
 					accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
 					accountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());
@@ -561,7 +561,8 @@ public class CbsEnqController {
 					String[] responseAsArray = responseDataTrim.split(",");
 					for (String txnStatement : responseAsArray) {
 						txnStatement = txnStatement.substring(1);
-						String[] txnAsArray = txnStatement.split("\"	\"");
+						txnStatement = txnStatement.replaceAll("\\s+", " ");
+						String[] txnAsArray = txnStatement.split("\" \"");
 
 						TransactionReport transactionReport = new TransactionReport();
 						transactionReport.setTransactionUniqueId(txnAsArray[0].trim());
