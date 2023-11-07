@@ -57,4 +57,20 @@ public class CustomValidation {
 		}
 		return false;
 	}
+	
+	
+//	public boolean isFTLengthValid(String string) {
+//
+//		String trimString = string.trim();
+//
+//		int strLength = trimString.length();
+//
+//		if (strLength == 12) {
+//			return true;
+//		} else {
+//			return false;
+//		}
+//
+//	}
+	
 }
