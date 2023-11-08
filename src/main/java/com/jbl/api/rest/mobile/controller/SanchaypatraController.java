@@ -4,9 +4,8 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -24,23 +23,19 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
-//import com.jbl.api.rest.bkash.common.model.BkashVendorTransactionNotFoundResponse;
-//import com.jbl.api.rest.bkash.common.model.BkashVendorTransactionVerifyResponse;
-//import com.jbl.api.rest.bkash.model.BkashVendorTransactionVerify;
 import com.jbl.api.rest.mobile.common.model.AccountInfoNotFound;
 import com.jbl.api.rest.mobile.common.model.JwtErrorResponse;
 import com.jbl.api.rest.mobile.common.model.SanchaypatraTxnVerify;
 import com.jbl.api.rest.mobile.custom.validation.CustomValidation;
-import com.jbl.api.rest.mobile.enums.CBSResponseStr;
 import com.jbl.api.rest.mobile.enums.ResponseStatus;
 import com.jbl.api.rest.mobile.model.MobRequestLog;
-import com.jbl.api.rest.mobile.tccUtility.TccUtility;
 import com.jbl.api.rest.mobile.service.JwtUserService;
 import com.jbl.api.rest.mobile.service.MobRequestLogService;
+import com.jbl.api.rest.mobile.tccUtility.TccUtility;
 
 @RestController
 @CrossOrigin
-@RequestMapping("/sanchaypatra/")
+@RequestMapping("/mobile/sanchaypatra/")
 public class SanchaypatraController {
 	@Autowired
 	private MobRequestLogService requestLogService;
@@ -56,7 +51,7 @@ public class SanchaypatraController {
 
 		if (!cbsTxn.startsWith("FT")) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ34.getValue());
+					ResponseStatus.FOURZ36.getValue());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
@@ -78,9 +73,7 @@ public class SanchaypatraController {
 		}
 
 		String requestUri = httpServletRequest.getRequestURI();
-
 		TccUtility tccUtility = new TccUtility();
-
 		String requestOFS = "ENQUIRY.SELECT,,,E.JBL.SANCHAYPATRA.TRN.VAL,TRN.REF:EQ=" + cbsTxn;
 
 		// save log and request data into request log table
@@ -104,70 +97,49 @@ public class SanchaypatraController {
 			return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
 		} else {
 			try {
-//				SanchaypatraTxnVerifyResponse sanchaypatraTxnVerifyResponse = new SanchaypatraTxnVerifyResponse();
-//				sanchaypatraTxnVerifyResponse.setStatus(HttpStatus.OK);
-//				sanchaypatraTxnVerifyResponse.setResponseCode(ResponseStatus.TWOZ0.getValue());
-//				sanchaypatraTxnVerifyResponse.setMessage(ResponseStatus.TWOZ0.getText());
-
 				SanchaypatraTxnVerify sanchaypatraTxnVerify = new SanchaypatraTxnVerify();
-//				sanchaypatraTxnVerify.setStatus(HttpStatus.OK);
 
-				if (responseData.contains(CBSResponseStr.enqAccountNotFound.getText())) {
+				DateTimeFormatter df = new DateTimeFormatterBuilder().parseCaseInsensitive().appendPattern("yyyyMMdd")
+						.toFormatter();
+
+				String responseDataTrim = responseData.substring(responseData.indexOf(",DATA::DATA,") + 13,
+						responseData.length() - 1);
+
+				String txnStatement = responseDataTrim.replaceAll("\\s+", " ");
+				String[] txnAsArray = txnStatement.split("\\*");
+				int responseCode = Integer.parseInt(txnAsArray[0]);
+
+				if (responseCode == 200) {
+					if (!customValidation.isBlankString(txnAsArray[1])) {
+						sanchaypatraTxnVerify.setAmount(Double.parseDouble(txnAsArray[1]));
+					}
+					LocalDate transactionDate = LocalDate.parse(txnAsArray[2].trim(), df);
+					sanchaypatraTxnVerify.setTransactionDate(transactionDate);
+					sanchaypatraTxnVerify.setDebitAccount(txnAsArray[3].trim());
+					sanchaypatraTxnVerify.setChequeNo(txnAsArray[4].trim());
+					sanchaypatraTxnVerify.setDebitBrCode(txnAsArray[5].trim());
+					sanchaypatraTxnVerify.setDebitAccountTitle(txnAsArray[6].trim());
+					sanchaypatraTxnVerify.setDebitAccountMobile(txnAsArray[7].trim());
+					sanchaypatraTxnVerify.setCreditAccount(txnAsArray[8].trim());
+					sanchaypatraTxnVerify.setCreditBrCode(txnAsArray[9].trim());
+					sanchaypatraTxnVerify.setCreditAccountTitle(txnAsArray[10].trim());
+					sanchaypatraTxnVerify.setResponseCode(ResponseStatus.TWOZ0.getValue());
+					sanchaypatraTxnVerify.setMessage(ResponseStatus.TWOZ0.getText());
+					sanchaypatraTxnVerify.setValid(true);
 					this.updateRequestLog(requestLogSave, ow.writeValueAsString(sanchaypatraTxnVerify));
 					return ResponseEntity.status(HttpStatus.OK).body(sanchaypatraTxnVerify);
+				} else if (responseCode == 201) {
+					AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(ResponseStatus.FOURZ36.getText(),
+							ResponseStatus.FOURZ36.getValue(), false);
+					this.updateRequestLog(requestLogSave, ow.writeValueAsString(accountInfoNotFound));
+					return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
 				} else {
-
-					DateTimeFormatter df = new DateTimeFormatterBuilder().parseCaseInsensitive()
-							.appendPattern("yyyyMMdd").toFormatter();
-
-					String responseDataTrim = responseData.substring(responseData.indexOf(",DATA::DATA,") + 13,
-							responseData.length() - 1);
-
-					String txnStatement = responseDataTrim.replaceAll("\\s+", " ");
-					String[] txnAsArray = txnStatement.split("\\*");
-
-//					System.out.println("Server Response#" + responseDataTrim);
-
-					int responseCode = Integer.parseInt(txnAsArray[0]);
-					if (responseCode == 200) {
-						if (!customValidation.isBlankString(txnAsArray[1])) {
-							sanchaypatraTxnVerify.setAmount(Double.parseDouble(txnAsArray[1]));
-						}
-
-						LocalDate transactionDate = LocalDate.parse(txnAsArray[2].trim(), df);
-						sanchaypatraTxnVerify.setTransactionDate(transactionDate);
-
-						sanchaypatraTxnVerify.setDebitAccount(txnAsArray[3].trim());
-						sanchaypatraTxnVerify.setChequeNo(txnAsArray[4].trim());
-						sanchaypatraTxnVerify.setDebitBrCode(txnAsArray[5].trim());
-						sanchaypatraTxnVerify.setDebitAccountTitle(txnAsArray[6].trim());
-						sanchaypatraTxnVerify.setDebitAccountMobile(txnAsArray[7].trim());
-						sanchaypatraTxnVerify.setCreditAccount(txnAsArray[8].trim());
-						sanchaypatraTxnVerify.setCreditBrCode(txnAsArray[9].trim());
-						sanchaypatraTxnVerify.setCreditAccountTitle(txnAsArray[10].trim());
-
-						sanchaypatraTxnVerify.setResponseCode(responseCode);
-						sanchaypatraTxnVerify.setMessage("Data Verified Successfully");
-						sanchaypatraTxnVerify.setValid(true);
-						this.updateRequestLog(requestLogSave, ow.writeValueAsString(sanchaypatraTxnVerify));
-						return ResponseEntity.status(HttpStatus.OK).body(sanchaypatraTxnVerify);
-
-					} else if (responseCode == 201) {
-						AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound("Invalid Input Provided",
-								responseCode, false);
-						this.updateRequestLog(requestLogSave, ow.writeValueAsString(accountInfoNotFound));
-						return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
-					} else {
-						AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(
-								"Something wrong! Please try again", responseCode, false);
-						this.updateRequestLog(requestLogSave, ow.writeValueAsString(accountInfoNotFound));
-						return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
-					}
-
+					AccountInfoNotFound accountInfoNotFound = new AccountInfoNotFound(ResponseStatus.TWOZ1.getText(),
+							ResponseStatus.TWOZ1.getValue(), false);
+					this.updateRequestLog(requestLogSave, ow.writeValueAsString(accountInfoNotFound));
+					return ResponseEntity.status(HttpStatus.OK).body(accountInfoNotFound);
 				}
-
 			} catch (Exception e) {
-				System.out.println("Exception ## " + e.toString());
 				JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK,
 						ResponseStatus.FIVEZ0.getValue());
 				this.updateRequestLog(requestLogSave, ow.writeValueAsString(jwtErrorResponse));
