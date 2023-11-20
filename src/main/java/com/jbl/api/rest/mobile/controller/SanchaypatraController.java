@@ -87,6 +87,8 @@ public class SanchaypatraController {
 
 		MobRequestLog requestLogSave = requestLogService.save(requestLog);
 		String responseData = tccUtility.sendRequest(requestOFS);
+		
+//		System.out.println("Response Data "+responseData);
 
 		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
@@ -106,6 +108,7 @@ public class SanchaypatraController {
 						responseData.length() - 1);
 
 				String txnStatement = responseDataTrim.replaceAll("\\s+", " ");
+				
 				String[] txnAsArray = txnStatement.split("\\*");
 				int responseCode = Integer.parseInt(txnAsArray[0]);
 
@@ -123,6 +126,7 @@ public class SanchaypatraController {
 					sanchaypatraTxnVerify.setCreditAccount(txnAsArray[8].trim());
 					sanchaypatraTxnVerify.setCreditBrCode(txnAsArray[9].trim());
 					sanchaypatraTxnVerify.setCreditAccountTitle(txnAsArray[10].trim());
+					sanchaypatraTxnVerify.setNId(txnAsArray[11].trim());
 					sanchaypatraTxnVerify.setResponseCode(ResponseStatus.TWOZ0.getValue());
 					sanchaypatraTxnVerify.setMessage(ResponseStatus.TWOZ0.getText());
 					sanchaypatraTxnVerify.setValid(true);

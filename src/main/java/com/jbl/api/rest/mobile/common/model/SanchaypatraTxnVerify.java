@@ -28,6 +28,7 @@ public class SanchaypatraTxnVerify {
 	private String creditAccount;
 	private String creditBrCode;
 	private String creditAccountTitle;
+	private String nId;
 	private String message;
 	private int responseCode;
 	private boolean isValid;
