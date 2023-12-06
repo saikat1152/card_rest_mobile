@@ -129,7 +129,7 @@ public class CbsFtController {
 		}
 
 		// Input FT type must be a valid one (Like ACMA, ACMU)
-		List<String> ftTypes = Arrays.asList("ACMA", "ACMU", "ACQR", "ACMF");
+		List<String> ftTypes = Arrays.asList("ACMA", "ACMU", "ACQR", "ACMF", "ACSH");
 		if (!ftTypes.contains(ft_type)) {
 			return errorResponsePrepare(ResponseStatus.FOURZ34.getValue());
 		}
