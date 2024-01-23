@@ -49,7 +49,7 @@ public class SanchaypatraController {
 
 		String cbsTxn = requestParams.get("cbs_txn").toUpperCase();
 
-		if (!cbsTxn.startsWith("FT")) {
+		if (!cbsTxn.startsWith("FT") && !cbsTxn.startsWith("TT")) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ36.getValue());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
