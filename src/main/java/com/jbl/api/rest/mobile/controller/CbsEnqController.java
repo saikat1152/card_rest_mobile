@@ -29,6 +29,7 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import com.jbl.api.rest.mobile.common.model.AccountInfoApp;
 import com.jbl.api.rest.mobile.common.model.AccountInfoDetailsApp;
 import com.jbl.api.rest.mobile.common.model.AccountInfoNotFound;
+import com.jbl.api.rest.mobile.common.model.AccountStatementResponse;
 import com.jbl.api.rest.mobile.common.model.JwtErrorResponse;
 import com.jbl.api.rest.mobile.common.model.MiniStatement;
 import com.jbl.api.rest.mobile.common.model.MiniStatementResponse;
@@ -584,6 +585,87 @@ public class CbsEnqController {
 					return ResponseEntity.status(HttpStatus.OK).body(transactionReportResponse);
 				}
 
+			} catch (Exception e) {
+				JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK,
+						ResponseStatus.FIVEZ0.getValue());
+				this.updateRequestLog(requestLogSave, ow.writeValueAsString(jwtErrorResponse));
+				return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
+			}
+		}
+	}
+
+	@RequestMapping(value = "/accountstatement", method = RequestMethod.GET)
+	public ResponseEntity<?> getAccountStatement(@Valid @NotBlank @RequestParam Map<String, String> requestParams,
+			HttpServletRequest httpServletRequest) throws Exception {
+
+		CustomValidation customValidation = new CustomValidation();
+
+		// Check request IP and validate this IP in accept list
+		String host = httpServletRequest.getRemoteHost();
+		String remoteAddr = httpServletRequest.getHeader("X-FORWARDED-FOR");
+		if (remoteAddr == null) {
+			remoteAddr = httpServletRequest.getRemoteAddr();
+		}
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String userName = authentication.getName();
+		boolean status = customValidation.checkRequestIP(jwtUserService, userName, remoteAddr);
+		if (!status) {
+			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
+					ResponseStatus.FOURZ17.getValue());
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+		}
+
+		String requestUri = httpServletRequest.getRequestURI();
+		String dateFrom = requestParams.get("dateFrom");
+		String dateTo = requestParams.get("dateTo");
+		String accountNo = requestParams.get("accountNo");
+
+		if (customValidation.isBlankString(dateFrom) && customValidation.isBlankString(dateTo)
+				&& customValidation.isBlankString(accountNo)) {
+			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
+					ResponseStatus.FOURZ18.getValue());
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+		}
+
+		String bookingDate = !customValidation.isBlankString(dateFrom) ? dateFrom.replace("-", "") : "";
+		bookingDate = !customValidation.isBlankString(dateTo) ? (bookingDate + " " + dateTo.replace("-", ""))
+				: bookingDate;
+		bookingDate = bookingDate.trim();
+
+		TccUtility tccUtility = new TccUtility();
+		String requestOFS = "ENQUIRY.SELECT,,,JBL.AC.STMT.COMB.NEW";
+		requestOFS = !customValidation.isBlankString(bookingDate) ? (requestOFS + ",BOOKING.DATE:EQ=" + bookingDate)
+				: requestOFS;
+		requestOFS = !customValidation.isBlankString(accountNo) ? (requestOFS + ",ACCOUNT:EQ=" + accountNo)
+				: requestOFS;
+
+		// save log and request data into request log table
+		MobRequestLog requestLog = new MobRequestLog();
+		requestLog.setJwtUserName(userName);
+		requestLog.setOfsRequest(requestOFS);
+		requestLog.setIp(remoteAddr);
+		requestLog.setHostName(host);
+		requestLog.setHttpRequest(requestParams.toString());
+		requestLog.setRequestUri(requestUri);
+
+		MobRequestLog requestLogSave = requestLogService.save(requestLog);
+		String responseData = tccUtility.sendRequest(requestOFS);
+
+		ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+
+		if (responseData.equals("400") || responseData.equals("401") || responseData.equals("402")
+				|| responseData.equals("403")) {
+			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ3.getValue());
+			this.updateRequestLog(requestLogSave, ow.writeValueAsString(jwtErrorResponse));
+			return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
+		} else {
+			try {
+				AccountStatementResponse accountStatementResponse = new AccountStatementResponse();
+				accountStatementResponse.setStatus(HttpStatus.OK);
+				accountStatementResponse.setResponseCode(ResponseStatus.TWOZ0.getValue());
+				accountStatementResponse.setStatementData(responseData);
+				this.updateRequestLog(requestLogSave, ow.writeValueAsString(accountStatementResponse));
+				return ResponseEntity.status(HttpStatus.OK).body(accountStatementResponse);
 			} catch (Exception e) {
 				JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.OK,
 						ResponseStatus.FIVEZ0.getValue());
