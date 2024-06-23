@@ -663,6 +663,7 @@ public class CbsEnqController {
 				AccountStatementResponse accountStatementResponse = new AccountStatementResponse();
 				accountStatementResponse.setStatus(HttpStatus.OK);
 				accountStatementResponse.setResponseCode(ResponseStatus.TWOZ0.getValue());
+				accountStatementResponse.setMessage(ResponseStatus.TWOZ0.getText());
 				accountStatementResponse.setStatementData(responseData);
 				this.updateRequestLog(requestLogSave, ow.writeValueAsString(accountStatementResponse));
 				return ResponseEntity.status(HttpStatus.OK).body(accountStatementResponse);
