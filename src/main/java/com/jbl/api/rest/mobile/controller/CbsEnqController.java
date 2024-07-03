@@ -634,7 +634,7 @@ public class CbsEnqController {
 
 		TccUtility tccUtility = new TccUtility();
 		String requestOFS = "ENQUIRY.SELECT,,,JBL.AC.STMT.COMB.NEW";
-		requestOFS = !customValidation.isBlankString(bookingDate) ? (requestOFS + ",BOOKING.DATE:EQ=" + bookingDate)
+		requestOFS = !customValidation.isBlankString(bookingDate) ? (requestOFS + ",BOOKING.DATE:RG=" + bookingDate)
 				: requestOFS;
 		requestOFS = !customValidation.isBlankString(accountNo) ? (requestOFS + ",ACCOUNT:EQ=" + accountNo)
 				: requestOFS;
