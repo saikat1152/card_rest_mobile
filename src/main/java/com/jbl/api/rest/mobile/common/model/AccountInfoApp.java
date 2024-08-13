@@ -19,4 +19,5 @@ public class AccountInfoApp {
 	private String accountCategoryCode;
 	private String accountCategoryDescription;
 	private boolean isSMSAlertActive;
+	private String CustomerID;
 }
