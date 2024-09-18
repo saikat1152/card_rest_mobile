@@ -164,7 +164,8 @@ public class CbsFtController {
 			}
 		}
 
-		// get application configuration value
+	
+	/*	// get application configuration value
 
 		MobAppConfiguration appConfiguration = appConfigurationService.findByModuleCode("MOBILEAPPS");
 
@@ -211,7 +212,7 @@ public class CbsFtController {
 							.getTotalTransactionCreditAmountPerDay()) {
 				return errorResponsePrepare(ResponseStatus.FOURZ31.getValue());
 			}
-		}
+		} */
 
 		ftDrDetails = (ftDrDetails.length() > 56) ? ftDrDetails.substring(0, 55) : ftDrDetails;
 		ftDrDetails = ftDrDetails.replace(",", " ");
