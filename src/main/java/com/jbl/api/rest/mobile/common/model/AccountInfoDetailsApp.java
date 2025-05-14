@@ -35,6 +35,8 @@ public class AccountInfoDetailsApp {
 	private String nationalIdAssociate;
 	private String accountMarker;
 	private String CustomerID;
+	private String gender;
+	private String emailAddress;
 
 	@JsonSerialize(using = LocalDateSerializer.class)
 	@JsonDeserialize(using = LocalDateDeserializer.class)

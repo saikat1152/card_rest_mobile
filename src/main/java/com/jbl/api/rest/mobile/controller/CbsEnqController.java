@@ -173,6 +173,8 @@ public class CbsEnqController {
 					accountInfo.setNationalIdAssociate(requiredData[20]);
 					accountInfo.setAccountMarker(requiredData[21]);
 					accountInfo.setCustomerID(requiredData[22]);
+					accountInfo.setGender(requiredData[23]);
+					accountInfo.setEmailAddress(requiredData[24]);
 
 					accountInfo.setValid(true);
 					accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
@@ -319,6 +321,9 @@ public class CbsEnqController {
 						accountInfo.setSMSAlertActive(false);
 					}
 					accountInfo.setCustomerID(requiredData[22]);
+					accountInfo.setGender(requiredData[23]);
+					accountInfo.setEmailAddress(requiredData[24]);
+					
 					accountInfo.setValid(true);
 					accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
 					accountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());

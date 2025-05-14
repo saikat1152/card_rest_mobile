@@ -20,4 +20,6 @@ public class AccountInfoApp {
 	private String accountCategoryDescription;
 	private boolean isSMSAlertActive;
 	private String CustomerID;
+	private String gender;
+	private String emailAddress;
 }
