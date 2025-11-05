@@ -33,6 +33,7 @@ public class AccountInfoDetailsApp {
 	private String permanenetAddress;
 	private String nationalIdIdDoc;
 	private String nationalIdAssociate;
+	private String nationalIdConvertedFromCBS;
 	private String accountMarker;
 	private String CustomerID;
 	private String gender;

@@ -176,6 +176,18 @@ public class CbsEnqController {
 					accountInfo.setGender(requiredData[23]);
 					accountInfo.setEmailAddress(requiredData[24]);
 
+					String nationalIdDoc = requiredData[12];
+					String nationalIdAssociate = requiredData[20];
+					String nationalIdConverted = nationalIdDoc;
+
+					if (customValidation.isBlankString(nationalIdConverted)) {
+						nationalIdConverted = nationalIdAssociate;
+					}
+					nationalIdConverted = nationalIdConverted.length() > 13
+							? nationalIdConverted.substring(nationalIdConverted.length() - 13)
+							: nationalIdConverted;
+					accountInfo.setNationalIdConvertedFromCBS(nationalIdConverted);
+
 					accountInfo.setValid(true);
 					accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
 					accountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());
@@ -323,7 +335,7 @@ public class CbsEnqController {
 					accountInfo.setCustomerID(requiredData[22]);
 					accountInfo.setGender(requiredData[23]);
 					accountInfo.setEmailAddress(requiredData[24]);
-					
+
 					accountInfo.setValid(true);
 					accountInfo.setMessage(ResponseStatus.TWOZ0.getText());
 					accountInfo.setResponseCode(ResponseStatus.TWOZ0.getValue());
