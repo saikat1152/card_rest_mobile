@@ -26,7 +26,7 @@ public class CustomValidation {
 
 		int strLength = trimString.length();
 
-		if (strLength == 12 || strLength == 13 || strLength == 14 || strLength == 16) {
+		if (strLength == 12 || strLength == 13 || strLength == 14 || strLength == 16 || strLength == 7) {
 			return true;
 		} else {
 			return false;
