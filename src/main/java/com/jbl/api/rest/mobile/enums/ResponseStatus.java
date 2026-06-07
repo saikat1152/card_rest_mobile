@@ -45,6 +45,7 @@ public enum ResponseStatus {
 	FOURZ34(434, "FT/Transaction Type Must Be a Valid One!"),
 	FOURZ35(435, "Debit & Credit Account Can't Be Same!"),
 	FOURZ36(436, "FT/TT Number Must Be a Valid One!"),
+	FOURZ37(437, "Card Information Not Found!"),
 
 	FIVEZ0(500, "Internal Server Error!"), 
 	FIVEZ3(503, "Service Unavailable!");
