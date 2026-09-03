@@ -12,14 +12,10 @@ import com.jbl.api.rest.mobile.common.model.JwtErrorResponse;
 import com.jbl.api.rest.mobile.custom.validation.CustomValidation;
 import com.jbl.api.rest.mobile.enums.ResponseStatus;
 import com.jbl.api.rest.mobile.model.CardEnqInfo;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jbl.api.rest.mobile.service.CardInfoRequestService;
 import com.jbl.api.rest.mobile.service.JwtUserService;
 import com.jbl.api.rest.mobile.tccUtility.TccUtility;
 
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
