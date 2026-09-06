@@ -1,4 +1,4 @@
-package com.jbl.api.bangla.qr.controller;
+package com.jbl.api.bangla.qr.controller.banglaQr;
 
 
 import org.springframework.web.bind.annotation.RestController;
@@ -14,6 +14,8 @@ import com.jbl.api.bangla.qr.common.model.JwtErrorResponse;
 import com.jbl.api.bangla.qr.custom.validation.CustomValidation;
 import com.jbl.api.bangla.qr.enums.ResponseStatus;
 import com.jbl.api.bangla.qr.model.AccountInfoBanglaQR;
+import com.jbl.api.bangla.qr.model.dto.BanglaQrFtReq;
+import com.jbl.api.bangla.qr.service.FtHandleService;
 import com.jbl.api.bangla.qr.service.JwtUserService;
 import com.jbl.api.bangla.qr.service.QrCodeCustomerInfoService;
 
@@ -27,6 +29,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,7 +38,7 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 @RestController
 @CrossOrigin
 @RequestMapping("/banglaqr/")
-public class QrCodeCustomerInfoController {
+public class BanglaQrController {
 
 	@Autowired
 	private JwtUserService jwtUserService;
@@ -43,13 +46,15 @@ public class QrCodeCustomerInfoController {
 	@Autowired
 	private QrCodeCustomerInfoService qrCodeCustomerInfoService;
 
+	@Autowired
+	private FtHandleService ftHandleService;
+
     private static final org.slf4j.Logger accountLogger = org.slf4j.LoggerFactory.getLogger("account_query");
 
+	private record IpCheckResult(String host, String remoteAddr, String userName, ResponseEntity<?> error) {
+	}
 
-        @RequestMapping(value = "/account", method = RequestMethod.GET)
-	public ResponseEntity<?> cardInfoValidationDetails(@RequestParam Map<String, String> requestParams,
-			HttpServletRequest httpServletRequest) throws Exception {
-
+	private IpCheckResult validateRequestIp(HttpServletRequest httpServletRequest) {
 		CustomValidation customValidation = new CustomValidation();
 
 		// Check request IP and validate this IP in accept list
@@ -65,8 +70,25 @@ public class QrCodeCustomerInfoController {
 		if (!status) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
 					ResponseStatus.FOURZ17.getValue());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
+			return new IpCheckResult(host, remoteAddr, userName,
+					ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse));
 		}
+		return new IpCheckResult(host, remoteAddr, userName, null);
+	}
+
+        @RequestMapping(value = "/account", method = RequestMethod.GET)
+	public ResponseEntity<?> cardInfoValidationDetails(@RequestParam Map<String, String> requestParams,
+			HttpServletRequest httpServletRequest) throws Exception {
+
+		IpCheckResult ipCheckResult = validateRequestIp(httpServletRequest);
+		if (ipCheckResult.error() != null) {
+			return ipCheckResult.error();
+		}
+		String host = ipCheckResult.host();
+		String remoteAddr = ipCheckResult.remoteAddr();
+		String userName = ipCheckResult.userName();
+
+		CustomValidation customValidation = new CustomValidation();
 
 		String accountNo = requestParams.get("accountNo");
 
@@ -94,5 +116,21 @@ public class QrCodeCustomerInfoController {
 
 		return qrCodeCustomerInfoService.getCardInfoValidationDetails(accountNo);
     }
+
+	@RequestMapping(value = "/ft", method = RequestMethod.POST)
+	public ResponseEntity<?> fundTransfer(@RequestBody BanglaQrFtReq banglaQrFtReq, HttpServletRequest httpServletRequest) throws Exception {
+
+		IpCheckResult ipCheckResult = validateRequestIp(httpServletRequest);
+		if (ipCheckResult.error() != null) {
+			return ipCheckResult.error();
+		}
+		String host = ipCheckResult.host();
+		String remoteAddr = ipCheckResult.remoteAddr();
+		String userName = ipCheckResult.userName();
+
+		// TODO: logging to be added separately
+
+		return ftHandleService.handleBanglaQrFT(banglaQrFtReq);
+	}
 
 }

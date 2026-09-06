@@ -24,4 +24,45 @@
 			</CONSUMER>
 		</ADAPTER>
 	</CHANNEL>
+
+	 <!-- <CHANNEL>
+
+         <NAME>ISOLIVE</NAME>
+        <TIMEOUT>30</TIMEOUT>
+        <ADAPTER>
+            <TYPE>tcp</TYPE>
+            <PORT>9065</PORT>
+            <SUPPLIER>
+                <INITIATOR>
+                    <HOSTNAME>192.168.171.76</HOSTNAME>
+                </INITIATOR>
+            </SUPPLIER>
+            <CONSUMER>
+                <MAX_SESSION>5</MAX_SESSION>
+                <ACCEPTOR>
+                    <BACKLOG>30</BACKLOG>
+                </ACCEPTOR>
+            </CONSUMER>
+        </ADAPTER>
+    </CHANNEL> -->
+
+	<!-- <CHANNEL>
+		<NAME>ISOLIVE</NAME>
+		<TIMEOUT>60</TIMEOUT>
+		<ADAPTER>
+			<TYPE>tcp</TYPE>
+			<PORT>9066</PORT>
+			<SUPPLIER>
+				<INITIATOR>
+					<HOSTNAME>192.168.171.76</HOSTNAME>
+				</INITIATOR>
+			</SUPPLIER>
+			<CONSUMER>
+				<MAX_SESSION>5</MAX_SESSION>
+				<ACCEPTOR>
+					<BACKLOG>30</BACKLOG>
+				</ACCEPTOR>
+			</CONSUMER>
+		</ADAPTER>
+	</CHANNEL> -->
 </CHANNELS>

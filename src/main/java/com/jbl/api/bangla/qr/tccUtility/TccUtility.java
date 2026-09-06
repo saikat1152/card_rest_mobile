@@ -22,7 +22,7 @@ public class TccUtility {
 
 		tcf = TCCFactory.getInstance();
 
-		channel = "ISOLIST";
+		channel = "ISOLIVE";
 
 	}
 
@@ -34,9 +34,12 @@ public class TccUtility {
 	public String sendRequest(String sRequest) {
 		String sResponse = "400";
 
-		try {
+		
 
+		try {
+			System.out.println("---------Channel Name: " + channel);
 			TCConnection tcConnection = tcf.createTCConnection(channel);
+
 			tcConnection.setMaximumRetryCount(1);
 			tcConnection.setRetryInterval(2);
 

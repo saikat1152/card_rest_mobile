@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Use Spring's property placeholder to get the log directory -->
+    <springProperty scope="context" name="LOG_DIR" source="logging.file.path" defaultValue="logs/banglaqr-logs"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- DB-Friendly Appender for Authentication (/api/token) -->
+    <appender name="API_TOKEN_LOG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/api_token.log</file>
+        <encoder>
+            <!-- Pure message output for JSON parsing, no timestamps or thread names prepended by logback -->
+            <pattern>%msg%n</pattern>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/api_token.%i.log</fileNamePattern>
+            <minIndex>1</minIndex>
+            <maxIndex>10</maxIndex>
+        </rollingPolicy>
+        <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+            <maxFileSize>10MB</maxFileSize>
+        </triggeringPolicy>
+    </appender>
+
+    <!-- DB-Friendly Appender for Account Query (/banglaqr/account) -->
+    <appender name="ACCOUNT_QUERY_LOG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/account_query.log</file>
+        <encoder>
+            <!-- Pure message output for JSON parsing -->
+            <pattern>%msg%n</pattern>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/account_query.%i.log</fileNamePattern>
+            <minIndex>1</minIndex>
+            <maxIndex>10</maxIndex>
+        </rollingPolicy>
+        <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+            <maxFileSize>10MB</maxFileSize>
+        </triggeringPolicy>
+    </appender>
+
+    <!-- Dedicated Loggers -->
+    <logger name="api_token" level="INFO" additivity="false">
+        <appender-ref ref="API_TOKEN_LOG"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <logger name="account_query" level="INFO" additivity="false">
+        <appender-ref ref="ACCOUNT_QUERY_LOG"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>
