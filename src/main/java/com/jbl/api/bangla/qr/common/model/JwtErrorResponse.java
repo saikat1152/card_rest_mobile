@@ -1,7 +1,10 @@
 package com.jbl.api.bangla.qr.common.model;
 
 import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 
@@ -14,13 +17,13 @@ public class JwtErrorResponse {
 	private String message;
 	private int responseCode;
 
-	@JsonFormat(pattern = "E, DD MMM Y HH:mm:ss z", timezone = "GMT+06")
-	private Timestamp timestamp = new Timestamp(new Date().getTime());
+	@JsonFormat(pattern ="yy-MM-dd HH:mm:ss", timezone = "GMT+06")
+	private Timestamp timestamp = Timestamp.from(Instant.now());
+	private List<String> errors;
 
-	public JwtErrorResponse(HttpStatus status, int responseCode) {
+	public JwtErrorResponse(HttpStatus status, String message, int responseCode) {
 		this.status = status;
-		CustomHelper ch = new CustomHelper();
-		this.message = ch.getResponseTextByValue(responseCode);
+		this.message = message;
 		this.responseCode = responseCode;
 	}
 
@@ -29,6 +32,26 @@ public class JwtErrorResponse {
 		this.message = message;
 		this.responseCode = responseCode;
 		this.timestamp = timestamp;
+	}
+
+	public JwtErrorResponse(HttpStatus status, String message, int responseCode, Timestamp timestamp,
+			final List<String> errors) {
+		super();
+		this.status = status;
+		this.message = message;
+		this.responseCode = responseCode;
+		this.timestamp = timestamp;
+		this.errors = errors;
+	}
+
+	public JwtErrorResponse(HttpStatus status, String message, int responseCode, Timestamp timestamp,
+			final String error) {
+		super();
+		this.status = status;
+		this.message = message;
+		this.responseCode = responseCode;
+		this.timestamp = timestamp;
+		errors = Arrays.asList(error);
 	}
 
 	public HttpStatus getStatus() {
@@ -61,6 +84,14 @@ public class JwtErrorResponse {
 
 	public void setResponseCode(int responseCode) {
 		this.responseCode = responseCode;
+	}
+
+	public List<String> getErrors() {
+		return errors;
+	}
+
+	public void setErrors(List<String> errors) {
+		this.errors = errors;
 	}
 
 }

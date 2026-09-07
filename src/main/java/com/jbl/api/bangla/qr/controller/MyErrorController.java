@@ -15,7 +15,7 @@ public class MyErrorController implements ErrorController {
 	@RequestMapping("/error")
 	public ResponseEntity<?> handleError() {
 		JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-				ResponseStatus.FOURZ4.getValue());
+				ResponseStatus.FOURZ4.getText(), ResponseStatus.FOURZ4.getValue());
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 	}
 

@@ -5,6 +5,7 @@ import com.jbl.api.bangla.qr.common.model.CustomerDetailsBanglaQr;
 import com.jbl.api.bangla.qr.common.model.AccountInfoNotFound;
 import com.jbl.api.bangla.qr.enums.ResponseStatus;
 import com.jbl.api.bangla.qr.tccUtility.TccUtility;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -12,9 +13,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class QrCodeCustomerInfoService {
 
+    @Autowired
+    private TccUtility tccUtility;
+
     public ResponseEntity<?> getCardInfoValidationDetails(String accountNo) {
         try {
-            TccUtility tccUtility = new TccUtility();
             String requestOFS = "ENQUIRY.SELECT,,,E.ACC.BR.MERCHANT,ACC.ID:EQ=" + accountNo;
             String responseData = tccUtility.sendRequest(requestOFS);
 

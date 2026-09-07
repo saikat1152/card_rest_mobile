@@ -1,5 +1,6 @@
 package com.jbl.api.bangla.qr.custom.helper;
 
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -14,6 +15,14 @@ public class CustomHelper {
 		DateTimeFormatter df = DateTimeFormatter.ofPattern("yyMMddHHmm");
 		LocalDateTime outputDate = LocalDateTime.parse(dateStr, df);
 		return outputDate;
+	}
+
+	// For "KEY=VALUE:seq:seq" style OFS fields (e.g. FUNDS.TRANSFER), where the
+	// DATE.TIME value (yyMMddHHmm, e.g. 2609061603) has already been extracted.
+	public Timestamp parseCbsHittingTimeStamp(String dateTimeValue) {
+		DateTimeFormatter df = DateTimeFormatter.ofPattern("yyMMddHHmm");
+		LocalDateTime outputDate = LocalDateTime.parse(dateTimeValue, df);
+		return Timestamp.valueOf(outputDate);
 	}
 
 	public String getResponseTextByValue(int value) {

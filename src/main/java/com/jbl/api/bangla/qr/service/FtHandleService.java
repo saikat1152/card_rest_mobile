@@ -1,18 +1,19 @@
 package com.jbl.api.bangla.qr.service;
 
-import java.sql.Timestamp;
-
+import org.apache.catalina.mapper.Mapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.jbl.api.bangla.qr.common.model.FtResponseWrapper;
 import com.jbl.api.bangla.qr.common.model.JwtErrorResponse;
+import com.jbl.api.bangla.qr.constants.JwtErrorsCBS;
 import com.jbl.api.bangla.qr.custom.helper.OFSMessageGenerator;
-import com.jbl.api.bangla.qr.enums.ResponseStatus;
-import com.jbl.api.bangla.qr.model.dto.BanglaQrFtRes;
 import com.jbl.api.bangla.qr.model.dto.BanglaQrFtReq;
+import com.jbl.api.bangla.qr.model.dto.BanglaQrFtRes;
 import com.jbl.api.bangla.qr.tccUtility.TccUtility;
 
 @Service
@@ -22,55 +23,54 @@ public class FtHandleService {
 
     private final OFSMessageGenerator ofsMessageGenerator = new OFSMessageGenerator();
 
-    public ResponseEntity<?> handleBanglaQrFT(BanglaQrFtReq ftReq) {
-        try {
-            if (ftReq.processStatus() == 3) {
-                ResponseEntity<?> enquiryResult = handleEnquiry(ftReq);
-                if (enquiryResult != null) {
-                    return enquiryResult;
-                }
-                logger.info("No usable enquiry response for txRefNum :: {}, retrying FT", ftReq.txRefNum());
+    @Autowired
+    private TccUtility tccUtility;
+
+    @Autowired
+    private FtResponseProcessor ftResponseProcessor;
+
+    public ResponseEntity<?> handleBanglaQrFT(BanglaQrFtReq ftReq) throws Exception {
+        if (ftReq.processStatus() == 3) {
+            ResponseEntity<?> enquiryResult = handleEnquiry(ftReq);
+            if (enquiryResult != null) {
+                return enquiryResult;
             }
-
-            return handleFundsTransfer(ftReq);
-
-        } catch (Exception e) {
-            logger.error("Unexpected error while handling BanglaQr FT for txRefNum :: {}", ftReq.txRefNum(), e);
-            return ResponseEntity.status(HttpStatus.OK)
-                    .body(new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ0.getValue()));
+            logger.info("No usable enquiry response for txRefNum :: {}, retrying FT", ftReq.txRefNum());
         }
+
+        return handleFundsTransfer(ftReq);
     }
 
     private ResponseEntity<?> handleFundsTransfer(BanglaQrFtReq ftReq) throws Exception {
         String requestOfs = ofsMessageGenerator.banglaQrFTOfsGenerator(ftReq);
 
-        TccUtility tccUtility = new TccUtility();
         String responseData = tccUtility.sendRequest(requestOfs);
 
-        logger.info("BanglaQr FT OFS sent for txRefNum :: {}", ftReq.txRefNum());
+        logger.info("BanglaQr FT Response Data :: {}", responseData);
 
         ResponseEntity<?> commError = handleCommError(responseData);
         if (commError != null) {
             return commError;
         }
 
-        // TODO: parse `responseData` once the actual FUNDS.TRANSFER OFS response
-        // sample/format is provided, then branch success vs business failure
-        // (e.g. insufficient balance, invalid account) accordingly.
+        FtResponseWrapper wrapper = ftResponseProcessor.process(responseData);
 
-        return ResponseEntity.ok(BanglaQrFtRes.builder()
+        BanglaQrFtRes ftRes = BanglaQrFtRes.builder()
                 .status(HttpStatus.OK)
-                .message(ResponseStatus.TWOZ0.getText())
-                .responseCode(ResponseStatus.TWOZ0.getValue())
-                .ftRef(ftReq.txRefNum())
-                .timestamp(new Timestamp(System.currentTimeMillis()))
-                .build());
+                .message(wrapper.getMessage())
+                .responseCode(wrapper.getResponseCode())
+                .ftRef(wrapper.getFtRef())
+                .uniqueEft(ftReq.txRefNum())
+                .additionalInfo(wrapper.getAdditionalInfo())
+                .timestamp(wrapper.getCbsHittingTime())
+                .build();
+
+        return ResponseEntity.ok(ftRes);
     }
 
     private ResponseEntity<?> handleEnquiry(BanglaQrFtReq ftReq) throws Exception {
         String requestOfs = ofsMessageGenerator.banglaQrFtEnqOfsGenerator(ftReq.txRefNum());
 
-        TccUtility tccUtility = new TccUtility();
         String responseData = tccUtility.sendRequest(requestOfs);
 
         logger.info("BanglaQr FT enquiry OFS sent for txRefNum :: {}", ftReq.txRefNum());
@@ -92,14 +92,34 @@ public class FtHandleService {
     }
 
     private ResponseEntity<?> handleCommError(String responseData) {
-        if (responseData == null
-                || responseData.equals("400")
-                || responseData.equals("401")
-                || responseData.equals("402")
-                || responseData.equals("403")) {
-            return ResponseEntity.status(HttpStatus.OK)
-                    .body(new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ0.getValue()));
+        // if (responseData == null
+        // || responseData.equals("400")
+        // || responseData.equals("401")
+        // || responseData.equals("402")
+        // || responseData.equals("403")) {
+        // return ResponseEntity.status(HttpStatus.OK)
+        // .body(new JwtErrorResponse(HttpStatus.OK, ResponseStatus.FIVEZ0.getValue()));
+        // }
+
+        if (responseData.startsWith("40")
+                || responseData.equals("499")) {
+
+            JwtErrorResponse jwtErrorResponse = JwtErrorsCBS.getCbsJwtError(responseData);
+            // logger.error("CBS rechecking failed for RTGS with FAILED Status ID :: {}", uniqueId);
+            // ftExist.setStatus(FtStatus.FAILED.getValue());
+            // ftExist.setFtResponseStr(Mapper.mapToJsonString(jwtErrorResponse));
+            // ftExist.setOfsResponse(uniqueIdTransactioncheck);
+
+            // ftExist.setIssueDate(ftInfo.getIssueDate());
+
+            // service.save(ftExist);
+
+            // logger.error("Jboss Server Error with ID :: {} :: \n error :: {}", uniqueId, jwtErrorResponse);
+
+            return ResponseEntity.status(HttpStatus.OK).body(jwtErrorResponse);
+
         }
+
         return null;
     }
 

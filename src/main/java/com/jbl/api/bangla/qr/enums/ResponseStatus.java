@@ -46,9 +46,24 @@ public enum ResponseStatus {
 	FOURZ35(435, "Debit & Credit Account Can't Be Same!"),
 	FOURZ36(436, "FT/TT Number Must Be a Valid One!"),
 	FOURZ37(437, "Information Not Found!"),
+	FOURZ38(438, "Unauthorized Overdraft!"),
+	FOURZ39(439, "Amount Cannot Be Zero!"),
+	FOURZ40(440, "Amount Cannot Be Negative!"),
 
-	FIVEZ0(500, "Internal Server Error!"), 
-	FIVEZ3(503, "Service Unavailable!");
+	FIVEZ0(500, "Internal Server Error!"),
+	FIVEZ2(502, "REQUEST NOT VALID"),
+	FIVEZ3(503, "Service Unavailable!"),
+	FIVEZ4(504, "Response NONE Due to Unresponsive CBS!"),
+	FIVEZ5(505, "TCC client exception.TOCF is unreachable"),
+	FIVEZ6(506, "INVALID/ NO SIGN ON NAME SUPPLIED DURING SIGN ON PROCESS!"),
+	FIVEZ7(507, "String Response Processing Results in Error"),
+	FIVEZ8(508, "CBS ERROR::SECURITY VIOLATION DURING SIGN ON PROCESS"),
+	FIVEZ27(527, "Cannot Do New CBS Transaction Beacause An Transaction Is On Already Processing!"),
+	// FIVEZ28(528, "Resubmitted data mismatched"),
+	// FIVEZ28(528, "Unexpect JDBC Error Occured!"),
+	FIVEZ30(530, "Token Expired!"),
+
+	FIVEZ99(599, "CBS Transaction Error");
 
 	private final int value;
 	private final String text;

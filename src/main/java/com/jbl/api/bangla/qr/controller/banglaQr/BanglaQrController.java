@@ -69,7 +69,7 @@ public class BanglaQrController {
 		boolean status = customValidation.checkRequestIP(jwtUserService, userName, remoteAddr);
 		if (!status) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ17.getValue());
+					ResponseStatus.FOURZ17.getText(), ResponseStatus.FOURZ17.getValue());
 			return new IpCheckResult(host, remoteAddr, userName,
 					ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse));
 		}
@@ -96,13 +96,13 @@ public class BanglaQrController {
 		
 		if (customValidation.isBlankString(accountNo)) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ8.getValue());
+					ResponseStatus.FOURZ8.getText(), ResponseStatus.FOURZ8.getValue());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 
 		if (!customValidation.isAccountLengthValid(accountNo)) {
 			JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST,
-					ResponseStatus.FOURZ12.getValue());
+					ResponseStatus.FOURZ12.getText(), ResponseStatus.FOURZ12.getValue());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
 		}
 

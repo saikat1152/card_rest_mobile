@@ -2,27 +2,32 @@ package com.jbl.api.bangla.qr.tccUtility;
 
 import java.io.IOException;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import com.temenos.tocf.tcc.TCCFactory;
 import com.temenos.tocf.tcc.TCClientException;
 import com.temenos.tocf.tcc.TCConnection;
 import com.temenos.tocf.tcc.TCRequest;
 import com.temenos.tocf.tcc.TCResponse;
 
+@Component
 public class TccUtility {
 
-	private static boolean bValidate = false;
+	private final boolean bValidate = false;
 
-	private static String channel = ""; // Channel Name from channel.xml
+	private final String channel; // Channel Name from channel.xml, resolved per active profile
 
-	private static String sCharSet = null;
+	private final String sCharSet = null;
 
-	private static TCCFactory tcf = null;
+	private final TCCFactory tcf;
 
-	public TccUtility() throws IOException {
+	public TccUtility(@Value("${channel}") String channel) throws IOException {
 
-		tcf = TCCFactory.getInstance();
+		this.tcf = TCCFactory.getInstance();
 
-		channel = "ISOLIVE";
+		this.channel = channel;
+		
 
 	}
 

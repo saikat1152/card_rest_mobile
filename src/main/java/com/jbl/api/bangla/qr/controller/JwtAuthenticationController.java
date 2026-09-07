@@ -99,7 +99,7 @@ public class JwtAuthenticationController {
         // check request IP address is authorize or not
         boolean status = this.checkRequestIP(userName, remoteAddr);
         if (!status) {
-            JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ17.getValue());
+            JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ17.getText(), ResponseStatus.FOURZ17.getValue());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
         }
 
@@ -110,27 +110,27 @@ public class JwtAuthenticationController {
             basicToken = requestTokenHeader.substring(6);
             JwtUser jwtUser = jwtUserService.findByUserName(userName);
             if (jwtUser == null) {
-                JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ1.getValue());
+                JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ1.getText(), ResponseStatus.FOURZ1.getValue());
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
             }
 
             String companyName = jwtUser.getCompany() != null ? jwtUser.getCompany().getCompanyName() : "";
             if (!companyName.equals("api-bridge")) {
-                JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ22.getValue());
+                JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ22.getText(), ResponseStatus.FOURZ22.getValue());
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
             }
             if (!basicToken.equals(jwtUser.getBasicToken())) {
-                JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ6.getValue());
+                JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ6.getText(), ResponseStatus.FOURZ6.getValue());
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
             }
         } else {
-            JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ0.getValue());
+            JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ0.getText(), ResponseStatus.FOURZ0.getValue());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
         }
 
         // validate grant_type
         if (!grant_type.equals("password")) {
-            JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ0.getValue());
+            JwtErrorResponse jwtErrorResponse = new JwtErrorResponse(HttpStatus.BAD_REQUEST, ResponseStatus.FOURZ0.getText(), ResponseStatus.FOURZ0.getValue());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(jwtErrorResponse);
         }
 

@@ -20,7 +20,13 @@ public enum CBSResponseStr {
 	customAccountCurrencyInvalid("CUSTOM.ACCOUNT.CURRENCY.INVALID"),
 	customAccountMarkerInvalid("CUSTOM.ACCOUNT.MARKER.INVALID"),
 	liveRecordNotChanged("EB-LIVE.RECORD.NOT.CHANGED"),
-	customSameAccount("CUSTOM.SAME.ACCOUNT");
+	customSameAccount("CUSTOM.SAME.ACCOUNT"),
+	holdOverrideBalance("HOLD - OVERRIDE A/C BALANCE STILL LESS THAN MINIMUM BAL"),
+
+	unauthorizedOverdraft("Unauthorised Overdraft"),
+	postingRestriction("Posting Restriction"),
+	valueAmountZero("VAL.AMOUNT.SHOULD.NOT.BE.ZERO"),
+	invalidMinus("INVALID MINUS");
 
 	private final String text;
 
