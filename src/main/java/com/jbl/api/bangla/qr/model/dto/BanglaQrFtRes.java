@@ -12,5 +12,6 @@ import lombok.experimental.SuperBuilder;
 @Getter
 @ToString(callSuper = true)
 public class BanglaQrFtRes extends FtTxResponse {
-
+    private String ofsRequest;
+    private String ofsResponse;
 }

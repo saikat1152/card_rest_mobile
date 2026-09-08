@@ -54,18 +54,7 @@ public class FtHandleService {
         }
 
         FtResponseWrapper wrapper = ftResponseProcessor.process(responseData);
-
-        BanglaQrFtRes ftRes = BanglaQrFtRes.builder()
-                .status(HttpStatus.OK)
-                .message(wrapper.getMessage())
-                .responseCode(wrapper.getResponseCode())
-                .ftRef(wrapper.getFtRef())
-                .uniqueEft(ftReq.txRefNum())
-                .additionalInfo(wrapper.getAdditionalInfo())
-                .timestamp(wrapper.getCbsHittingTime())
-                .build();
-
-        return ResponseEntity.ok(ftRes);
+        return ResponseEntity.ok(toBanglaQrFtRes(ftReq, wrapper, requestOfs, responseData));
     }
 
     private ResponseEntity<?> handleEnquiry(BanglaQrFtReq ftReq) throws Exception {
@@ -84,11 +73,22 @@ public class FtHandleService {
             return null;
         }
 
-        // TODO: parse `responseData` once the actual enquiry OFS response
-        // sample/format is provided, then return the resolved BanglaQrFtRes/
-        // JwtErrorResponse, or null (no usable record) so the caller retries the FT.
+        FtResponseWrapper wrapper = ftResponseProcessor.processEnquiry(responseData);
+        return ResponseEntity.ok(toBanglaQrFtRes(ftReq, wrapper, requestOfs, responseData));
+    }
 
-        return null;
+    private BanglaQrFtRes toBanglaQrFtRes(BanglaQrFtReq ftReq, FtResponseWrapper wrapper, String requestOfs, String responseData) {
+        return BanglaQrFtRes.builder()
+                .status(HttpStatus.OK)
+                .message(wrapper.getMessage())
+                .responseCode(wrapper.getResponseCode())
+                .ftRef(wrapper.getFtRef())
+                .uniqueEft(ftReq.txRefNum())
+                .additionalInfo(wrapper.getAdditionalInfo())
+                .timestamp(wrapper.getCbsHittingTime())
+                .ofsRequest(requestOfs)
+                .ofsResponse(responseData)
+                .build();
     }
 
     private ResponseEntity<?> handleCommError(String responseData) {

@@ -1,9 +1,13 @@
 package com.jbl.api.bangla.qr.service;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -27,6 +31,8 @@ public class FtResponseProcessor {
 
     private static final Logger logger = LoggerFactory.getLogger(FtResponseProcessor.class);
 
+    private static final Pattern QUOTED_VALUE = Pattern.compile("\"([^\"]*)\"");
+
     private final CustomHelper customHelper = new CustomHelper();
 
     public FtResponseWrapper process(String responseData) {
@@ -49,6 +55,59 @@ public class FtResponseProcessor {
         }
 
         return buildFailureResponse(responseData);
+    }
+
+    /**
+     * Enquiry response has a completely different shape from the FT-submission
+     * response handled by {@link #process(String)}: "" ,&lt;"/"-separated
+     * CBS_FIELD::Label header&gt;,&lt;TAB-separated, quoted data row&gt;. A non-blank
+     * result here means CBS found an existing record for this unique ID, i.e. the
+     * FT already completed successfully under it.
+     */
+    public FtResponseWrapper processEnquiry(String responseData) {
+        try {
+            String[] splitData = responseData.split(",", 3);
+            String[] headerFields = splitData[1].split("/");
+
+            List<String> dataValues = new ArrayList<>();
+            Matcher matcher = QUOTED_VALUE.matcher(splitData[2]);
+            while (matcher.find()) {
+                dataValues.add(matcher.group(1).trim());
+            }
+
+            Map<String, String> fieldMap = new HashMap<>();
+            for (int i = 0; i < headerFields.length && i < dataValues.size(); i++) {
+                String key = headerFields[i].split("::")[0];
+                fieldMap.put(key, dataValues.get(i));
+            }
+
+            return buildEnquiryFoundResponse(fieldMap);
+        } catch (Exception e) {
+            logger.error("Unparsable FT enquiry CBS response :: {}", responseData, e);
+            return errorResponse(ResponseStatus.FIVEZ7, responseData);
+        }
+    }
+
+    private FtResponseWrapper buildEnquiryFoundResponse(Map<String, String> fieldMap) {
+        Timestamp cbsHittingTime = null;
+        String dateTimeStr = fieldMap.get("Date Time");
+        if (dateTimeStr != null) {
+            try {
+                cbsHittingTime = customHelper.parseCbsHittingTimeStamp(dateTimeStr);
+            } catch (Exception e) {
+                logger.warn("Unable to parse enquiry Date Time field :: {}", dateTimeStr, e);
+            }
+        }
+
+        return FtResponseWrapper.builder()
+                .message(ResponseStatus.TWOZ2.getText())
+                .responseCode(ResponseStatus.TWOZ2.getValue())
+                .ftStatus(FtStatus.SUCCESS.getValue())
+                .ftRef(fieldMap.get("TRANS.REF"))
+                .uniqueOperationTransactionId(fieldMap.get("@ID"))
+                .cbsHittingTime(cbsHittingTime)
+                .additionalInfo(fieldMap.get("Narrative"))
+                .build();
     }
 
     private FtResponseWrapper buildSuccessResponse(String ftRef, String[] splitData) {

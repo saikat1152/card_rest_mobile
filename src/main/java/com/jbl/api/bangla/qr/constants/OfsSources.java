@@ -16,10 +16,9 @@ public class OfsSources {
             ",FT.DR.DETAILS=%s" ;
 
 
-            public static final String banglaQrFtEnq = "E.JBL.MOB.FR.TRN.LIST"
-            + "/I/PROCESS//0" +
-            ",ID=%s" //unique_ref_number
-             ;
+            public static final String banglaQrFtEnq = "ENQUIRY.SELECT,,,E.JBL.MOB.FR.TRN.LIST"
+            +",@ID:EQ=%s" //unique_ref_number
+            ;
 
 }
 
