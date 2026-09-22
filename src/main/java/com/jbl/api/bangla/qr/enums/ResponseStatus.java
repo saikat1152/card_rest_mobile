@@ -50,13 +50,17 @@ public enum ResponseStatus {
 	FOURZ39(439, "Amount Cannot Be Zero!"),
 	FOURZ40(440, "Amount Cannot Be Negative!"),
 
+	// String Parsing Error
+	FOURZ41(441, "Response Data Parsing Error!"),
+	FOURZ42(442, "CBS Transcational Error!"),
+
 	FIVEZ0(500, "Internal Server Error!"),
 	FIVEZ2(502, "REQUEST NOT VALID"),
 	FIVEZ3(503, "Service Unavailable!"),
 	FIVEZ4(504, "Response NONE Due to Unresponsive CBS!"),
 	FIVEZ5(505, "TCC client exception.TOCF is unreachable"),
 	FIVEZ6(506, "INVALID/ NO SIGN ON NAME SUPPLIED DURING SIGN ON PROCESS!"),
-	FIVEZ7(507, "String Response Processing Results in Error"),
+
 	FIVEZ8(508, "CBS ERROR::SECURITY VIOLATION DURING SIGN ON PROCESS"),
 	FIVEZ27(527, "Cannot Do New CBS Transaction Beacause An Transaction Is On Already Processing!"),
 	// FIVEZ28(528, "Resubmitted data mismatched"),

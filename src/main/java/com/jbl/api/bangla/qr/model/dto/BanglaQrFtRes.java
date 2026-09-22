@@ -14,4 +14,6 @@ import lombok.experimental.SuperBuilder;
 public class BanglaQrFtRes extends FtTxResponse {
     private String ofsRequest;
     private String ofsResponse;
+    private String txType;
+    private String debitAccNo;
 }

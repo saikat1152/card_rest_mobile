@@ -6,7 +6,7 @@ public class OfsSources {
             "CARD.INPUT/I/PROCESS//0" +
             ",BD0010888" + //branch_code + company_code
             ",,AT.UNIQUE.ID=%s" + //unique_ref_number
-            ",TRANSACTION.TYPE=ACCI" + //transaction_type
+            ",TRANSACTION.TYPE=" + TransactionTypes.ACCI+ //transaction_type
             ",DEBIT.ACCT.NO=%s" + //debit_account_no
             ",CREDIT.ACCT.NO=%s" + //credit_account_no
             ",DEBIT.AMOUNT=%s" + //debit_amount

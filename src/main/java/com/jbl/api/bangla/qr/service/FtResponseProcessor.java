@@ -47,7 +47,7 @@ public class FtResponseProcessor {
             // CBS returned a shape we don't parse - a business/integration condition,
             // not a code bug, so it gets its own traceable status rather than a generic 500.
             logger.error("Unparsable FT CBS response :: {}", responseData, e);
-            return errorResponse(ResponseStatus.FIVEZ7, responseData);
+            return errorResponse(ResponseStatus.FOURZ41, responseData);
         }
 
         if ("1".equals(statusFlag)) {
@@ -65,6 +65,12 @@ public class FtResponseProcessor {
      * FT already completed successfully under it.
      */
     public FtResponseWrapper processEnquiry(String responseData) {
+        if (responseData.contains(CBSResponseStr.enqAccountNotFound.getText())) {
+            // CBS explicitly has no record under this unique ID - not a parse failure,
+            // signal the caller to fall through and submit the actual FT.
+            logger.info("FT enquiry found no CBS record, will retry FT submission :: {}", responseData);
+            return null;
+        }
         try {
             String[] splitData = responseData.split(",", 3);
             String[] headerFields = splitData[1].split("/");
@@ -84,7 +90,7 @@ public class FtResponseProcessor {
             return buildEnquiryFoundResponse(fieldMap);
         } catch (Exception e) {
             logger.error("Unparsable FT enquiry CBS response :: {}", responseData, e);
-            return errorResponse(ResponseStatus.FIVEZ7, responseData);
+            return errorResponse(ResponseStatus.FOURZ41, responseData);
         }
     }
 
@@ -179,7 +185,7 @@ public class FtResponseProcessor {
         // Structurally valid response but content we don't recognize - traceable via
         // additionalInfo instead of silently reporting a generic "Transaction Failed!".
         logger.warn("Unrecognized FT CBS response, falling back to generic error :: {}", responseData);
-        return errorResponse(ResponseStatus.FIVEZ7, responseData);
+        return errorResponse(ResponseStatus.FOURZ42, responseData);
     }
 
     private FtResponseWrapper errorResponse(ResponseStatus status) {
